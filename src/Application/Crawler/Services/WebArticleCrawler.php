@@ -26,7 +26,48 @@ class WebArticleCrawler
     {
         try {
             $parsedUrl = parse_url($url);
-            $domain = $parsedUrl['host'] ?? 'N/A';
+            $scheme = strtolower($parsedUrl['scheme'] ?? '');
+            $host = $parsedUrl['host'] ?? '';
+
+            if (! in_array($scheme, ['http', 'https'], true) || empty($host)) {
+                return [
+                    'success' => false,
+                    'title' => '',
+                    'featured_image' => null,
+                    'text_content' => '',
+                    'domain' => 'N/A',
+                    'word_count' => 0,
+                    'error' => 'URL không hợp lệ. Chỉ hỗ trợ giao thức HTTP và HTTPS.',
+                ];
+            }
+
+            // SSRF Protection: Resolve host and block private, loopback, and link-local IP addresses
+            $ip = gethostbyname($host);
+            if (! filter_var($ip, FILTER_VALIDATE_IP)) {
+                return [
+                    'success' => false,
+                    'title' => '',
+                    'featured_image' => null,
+                    'text_content' => '',
+                    'domain' => $host,
+                    'word_count' => 0,
+                    'error' => "Không thể phân giải địa chỉ máy chủ [{$host}].",
+                ];
+            }
+
+            if (! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                return [
+                    'success' => false,
+                    'title' => '',
+                    'featured_image' => null,
+                    'text_content' => '',
+                    'domain' => $host,
+                    'word_count' => 0,
+                    'error' => 'URL bị từ chối: Không được phép cào dữ liệu từ địa chỉ IP mạng nội bộ (SSRF Protection).',
+                ];
+            }
+
+            $domain = $host;
 
             $response = Http::timeout(12)
                 ->withHeaders([

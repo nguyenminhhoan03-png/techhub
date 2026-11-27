@@ -15,7 +15,7 @@ use Presentation\Admin\Middleware\AdminMiddleware;
 // Admin Authentication Routes
 Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AdminAuthController::class, 'login'])->name('login.post');
+    Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:admin-login')->name('login.post');
     Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
 
     // Protected Admin Panel Routes
@@ -90,6 +90,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::get('/', [\Presentation\Http\Controllers\Admin\AdminAiCrawlerController::class, 'index'])->name('index');
             Route::post('/generate-specs', [\Presentation\Http\Controllers\Admin\AdminAiCrawlerController::class, 'generateFromSpecs'])->name('generate_specs');
             Route::post('/crawl-rewrite', [\Presentation\Http\Controllers\Admin\AdminAiCrawlerController::class, 'crawlAndRewrite'])->name('crawl_rewrite');
+            Route::get('/jobs/{id}/status', [\Presentation\Http\Controllers\Admin\AdminAiCrawlerController::class, 'checkJobStatus'])->name('job_status');
             Route::post('/save-article', [\Presentation\Http\Controllers\Admin\AdminAiCrawlerController::class, 'saveArticle'])->name('save_article');
         });
     });

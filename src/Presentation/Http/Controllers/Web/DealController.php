@@ -6,6 +6,7 @@ namespace Presentation\Http\Controllers\Web;
 
 use Domain\Deal\Entities\DigitalDeal;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 final class DealController
@@ -32,20 +33,24 @@ final class DealController
             });
         }
 
-        $deals = $query->paginate(12)->withQueryString();
+        $deals = $query->cursorPaginate(12)->withQueryString();
 
-        $categories = DigitalDeal::query()
-            ->where('is_active', true)
-            ->select('category')
-            ->distinct()
-            ->pluck('category');
+        $categories = Cache::remember('deals:categories_active', 60 * 60 * 24, function () {
+            return DigitalDeal::query()
+                ->where('is_active', true)
+                ->select('category')
+                ->distinct()
+                ->pluck('category');
+        });
 
-        $featuredDeals = DigitalDeal::query()
-            ->where('is_active', true)
-            ->where('is_featured', true)
-            ->orderBy('sort_order')
-            ->take(3)
-            ->get();
+        $featuredDeals = Cache::remember('deals:featured_active', 60 * 60 * 24, function () {
+            return DigitalDeal::query()
+                ->where('is_active', true)
+                ->where('is_featured', true)
+                ->orderBy('sort_order')
+                ->take(3)
+                ->get();
+        });
 
         return view('pages.deals.index', [
             'deals'         => $deals,
@@ -59,25 +64,27 @@ final class DealController
     public function show(string $slug): View
     {
         /** @var DigitalDeal $deal */
-        $deal = DigitalDeal::query()
-            ->where('slug', $slug)
-            ->where('is_active', true)
-            ->firstOrFail();
+        $deal = Cache::remember("deals:detail:{$slug}", 60 * 60 * 24, function () use ($slug): DigitalDeal {
+            return DigitalDeal::query()
+                ->where('slug', $slug)
+                ->where('is_active', true)
+                ->firstOrFail();
+        });
 
-        $relatedDeals = DigitalDeal::query()
-            ->where('is_active', true)
-            ->where('id', '!=', $deal->id)
-            ->where('category', $deal->category)
-            ->take(4)
-            ->get();
+        $relatedDeals = Cache::remember("deals:related:{$deal->id}:{$deal->category}", 60 * 60 * 24, function () use ($deal) {
+            $deals = DigitalDeal::query()
+                ->where('is_active', true)
+                ->where('id', '!=', $deal->id)
+                ->where('category', $deal->category)
+                ->take(4)
+                ->get();
 
-        if ($relatedDeals->isEmpty()) {
-            $relatedDeals = DigitalDeal::query()
+            return $deals->isEmpty() ? DigitalDeal::query()
                 ->where('is_active', true)
                 ->where('id', '!=', $deal->id)
                 ->take(4)
-                ->get();
-        }
+                ->get() : $deals;
+        });
 
         return view('pages.deals.show', [
             'deal'         => $deal,

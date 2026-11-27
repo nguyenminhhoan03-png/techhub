@@ -440,6 +440,45 @@ async function handleCrawlRewrite(e) {
 
             const res = await response.json();
             if (response.ok && res.success) {
+                if (res.is_async && res.job_id) {
+                    btn.innerHTML = '<span class="spinner"></span> Đang xử lý ngầm...';
+                    showToast('Đã đưa Job vào xử lý! Đang đợi hoàn tất...');
+                    
+                    let attempts = 0;
+                    const maxAttempts = 70;
+                    const pollInterval = setInterval(async () => {
+                        attempts++;
+                        try {
+                            const pollRes = await fetch(`/admin/ai-studio/jobs/${res.job_id}/status`, {
+                                headers: { 'Accept': 'application/json' }
+                            });
+                            const pollData = await pollRes.json();
+                            if (pollData.success && pollData.status === 'completed') {
+                                clearInterval(pollInterval);
+                                if (pollData.data) {
+                                    populateResult(pollData.data, pollData.job_id, pollData.execution_time_ms, 'news');
+                                }
+                                showToast(pollData.article ? '🎉 AI đã viết và xuất bản bài viết thành công!' : 'Đã cào dữ liệu và AI viết lại thành công!');
+                                btn.disabled = false;
+                                btn.innerHTML = '🕷️ Bắt Đầu Cào Dữ Liệu &amp; AI Tái Cấu Trúc Ngay';
+                            } else if (pollData.success && pollData.status === 'failed') {
+                                clearInterval(pollInterval);
+                                showToast('Lỗi khi xử lý ngầm: ' + (pollData.error_message || 'Không xác định'), 'error');
+                                btn.disabled = false;
+                                btn.innerHTML = '🕷️ Bắt Đầu Cào Dữ Liệu &amp; AI Tái Cấu Trúc Ngay';
+                            } else if (attempts >= maxAttempts) {
+                                clearInterval(pollInterval);
+                                showToast('Job đang tiếp tục xử lý. Vui lòng kiểm tra lại sau ít phút.', 'info');
+                                btn.disabled = false;
+                                btn.innerHTML = '🕷️ Bắt Đầu Cào Dữ Liệu &amp; AI Tái Cấu Trúc Ngay';
+                            }
+                        } catch (pollErr) {
+                            // continue polling
+                        }
+                    }, 2500);
+                    return;
+                }
+
                 populateResult(res.data, res.job_id, res.execution_time_ms, 'news');
                 if (res.article) {
                     showToast(`🎉 AI đã viết và xuất bản bài viết thành công!`);
@@ -490,9 +529,9 @@ async function handleCrawlRewrite(e) {
         row.innerHTML = `
             <td><strong>#${i + 1}</strong></td>
             <td><a href="${curUrl}" target="_blank" style="color: var(--accent-cyan); font-size: 0.8rem;">${curUrl.substring(0, 45)}... ↗</a></td>
-            <td id="batch-title-${i}" style="color: var(--text-muted);">⏳ Đang cào & AI phân tích viết bài...</td>
+            <td id="batch-title-${i}" style="color: var(--text-muted);">⏳ Đang cào dữ liệu & AI xử lý...</td>
             <td id="batch-time-${i}">--</td>
-            <td id="batch-status-${i}"><span class="badge badge-amber">Đang chạy</span></td>
+            <td id="batch-status-${i}"><span class="badge badge-amber">Đang chờ</span></td>
         `;
         tableBody.appendChild(row);
 
@@ -513,17 +552,43 @@ async function handleCrawlRewrite(e) {
             const res = await response.json();
 
             if (response.ok && res.success) {
-                successCount++;
-                const titleCell = document.getElementById(`batch-title-${i}`);
-                const timeCell = document.getElementById(`batch-time-${i}`);
-                const statusCell = document.getElementById(`batch-status-${i}`);
+                let finalData = res;
+                if (res.is_async && res.job_id) {
+                    document.getElementById(`batch-title-${i}`).innerHTML = `<span>⏳ Đang xử lý ngầm (Job #${res.job_id})...</span>`;
+                    let pAttempts = 0;
+                    while (pAttempts < 70) {
+                        await new Promise(resolve => setTimeout(resolve, 2500));
+                        pAttempts++;
+                        try {
+                            const pRes = await fetch(`/admin/ai-studio/jobs/${res.job_id}/status`, {
+                                headers: { 'Accept': 'application/json' }
+                            });
+                            const pJson = await pRes.json();
+                            if (pJson.success && (pJson.status === 'completed' || pJson.status === 'failed')) {
+                                finalData = pJson;
+                                break;
+                            }
+                        } catch (e) {}
+                    }
+                }
 
-                const viewUrl = res.article?.url || '#';
-                titleCell.innerHTML = `<a href="${viewUrl}" target="_blank" style="color: var(--text-main); font-weight: 600; text-decoration: underline;">${res.data.title} ↗</a>`;
-                timeCell.innerHTML = `<span style="font-family: var(--font-mono); color: var(--accent-emerald);">${res.execution_time_ms} ms</span>`;
-                statusCell.innerHTML = res.article 
-                    ? `<span class="badge badge-emerald">● Đã xuất bản</span>` 
-                    : `<span class="badge badge-indigo">● Đã xong</span>`;
+                if (finalData.status === 'completed' || (!finalData.is_async && finalData.success)) {
+                    successCount++;
+                    const titleCell = document.getElementById(`batch-title-${i}`);
+                    const timeCell = document.getElementById(`batch-time-${i}`);
+                    const statusCell = document.getElementById(`batch-status-${i}`);
+
+                    const viewUrl = finalData.article?.url || '#';
+                    const titleText = finalData.data?.title || 'Bài viết đã tạo thành công';
+                    titleCell.innerHTML = `<a href="${viewUrl}" target="_blank" style="color: var(--text-main); font-weight: 600; text-decoration: underline;">${titleText} ↗</a>`;
+                    timeCell.innerHTML = `<span style="font-family: var(--font-mono); color: var(--accent-emerald);">${finalData.execution_time_ms || 0} ms</span>`;
+                    statusCell.innerHTML = finalData.article 
+                        ? `<span class="badge badge-emerald">● Đã xuất bản</span>` 
+                        : `<span class="badge badge-indigo">● Đã xong</span>`;
+                } else {
+                    document.getElementById(`batch-title-${i}`).innerHTML = `<span style="color: var(--accent-rose);">${finalData.error_message || finalData.message || 'Lỗi xử lý ngầm'}</span>`;
+                    document.getElementById(`batch-status-${i}`).innerHTML = `<span class="badge badge-rose">✕ Thất bại</span>`;
+                }
             } else {
                 document.getElementById(`batch-title-${i}`).innerHTML = `<span style="color: var(--accent-rose);">${res.message || 'Lỗi cào dữ liệu'}</span>`;
                 document.getElementById(`batch-status-${i}`).innerHTML = `<span class="badge badge-rose">✕ Thất bại</span>`;

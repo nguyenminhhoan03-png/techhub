@@ -33,7 +33,7 @@ class AdminArticleController
             $query->where('type', $type);
         }
 
-        $articles = $query->paginate(15)->withQueryString();
+        $articles = $query->orderByDesc('id')->cursorPaginate(15)->withQueryString();
 
         return view('admin.articles.index', [
             'articles' => $articles,

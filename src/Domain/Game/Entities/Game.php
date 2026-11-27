@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * @property int $id
@@ -107,5 +108,40 @@ class Game extends Model
     public function incrementPlayCount(): void
     {
         $this->increment('play_count');
+    }
+
+    protected static function booted(): void
+    {
+        static::created(function (Game $game): void {
+            if ($game->is_active) {
+                Cache::forget('games:category_counts');
+            }
+        });
+
+        static::deleted(function (Game $game): void {
+            Cache::forget('games:category_counts');
+            Cache::forget("games:detail:{$game->slug}");
+            Cache::forget('games:featured_spotlight_4');
+        });
+
+        static::restored(function (Game $game): void {
+            Cache::forget('games:category_counts');
+            Cache::forget("games:detail:{$game->slug}");
+            Cache::forget('games:featured_spotlight_4');
+        });
+
+        static::updated(function (Game $game): void {
+            if ($game->wasChanged(['is_active', 'category_id'])) {
+                Cache::forget('games:category_counts');
+            }
+
+            Cache::forget("games:detail:{$game->slug}");
+            if ($game->wasChanged('slug')) {
+                Cache::forget("games:detail:{$game->getOriginal('slug')}");
+            }
+            if ($game->wasChanged(['is_featured', 'is_active'])) {
+                Cache::forget('games:featured_spotlight_4');
+            }
+        });
     }
 }

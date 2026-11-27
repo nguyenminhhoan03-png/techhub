@@ -68,7 +68,7 @@
                 <div class="swiper-wrapper">
                     <div class="swiper-slide">
                         <a href="{{ url('/tools') }}" data-filter-category="" class="cat-tab {{ !request('category') ? 'active' : '' }}">
-                            <span style="display: flex; align-items: center;"><x-heroicon-s-bolt style="width: 1.2em; height: 1.2em;" /></span> <span>{{ __('all_tools') }} ({{ $tools->count() }})</span>
+                            <span style="display: flex; align-items: center;"><x-heroicon-s-bolt style="width: 1.2em; height: 1.2em;" /></span> <span>{{ __('all_tools') }} ({{ $categories->sum('tools_count') }})</span>
                         </a>
                     </div>
                     @foreach($categories as $category)
@@ -154,6 +154,12 @@
                     </div>
                 @endforeach
             </div>
+
+            @if(method_exists($tools, 'hasPages') && $tools->hasPages())
+                <div style="margin-top: 3.5rem; display: flex; justify-content: center;">
+                    {{ $tools->links() }}
+                </div>
+            @endif
         @endif
 
     </div>

@@ -45,7 +45,7 @@ class AdminDealController extends Controller
             $query->where('category', $category);
         }
 
-        $deals = $query->paginate(15)->withQueryString();
+        $deals = $query->orderByDesc('id')->cursorPaginate(15)->withQueryString();
 
         return view('admin.deals.index', [
             'deals'      => $deals,

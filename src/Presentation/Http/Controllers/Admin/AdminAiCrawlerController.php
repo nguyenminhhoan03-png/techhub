@@ -21,6 +21,9 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Application\Ai\Services\GeminiContentGenerator;
 use Application\Crawler\Services\WebArticleCrawler;
+use Application\Crawler\Jobs\ProcessAiCrawlAndRewriteJob;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class AdminAiCrawlerController
 {
@@ -160,139 +163,106 @@ class AdminAiCrawlerController
     }
 
     /**
-     * AJAX action: Scrape raw article from URL and synthesize using AI.
+     * AJAX action: Scrape & AI rewrite synchronously (no external queue worker required).
      */
-    public function crawlAndRewrite(
-        Request $request,
-        WebArticleCrawler $crawler,
-        GeminiContentGenerator $aiService,
-    ): JsonResponse {
-        $startTime = hrtime(true);
+    public function crawlAndRewrite(Request $request): JsonResponse
+    {
         $validated = $request->validate([
             'source_url' => ['required', 'url', 'max:500'],
         ]);
 
         $url = $validated['source_url'];
-        $crawlResult = $crawler->crawlUrl($url);
 
-        if (! $crawlResult['success']) {
+        // 1. Chống spam click đúp liên tục bằng Cache Atomic Lock
+        $lock = Cache::lock('techhub:lock:crawl:' . md5($url), 30);
+        if (! $lock->get()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Không thể cào dữ liệu từ URL: ' . ($crawlResult['error'] ?? 'Lỗi không xác định'),
-            ], 422);
+                'message' => 'Bài viết từ URL này đang được đưa vào xử lý. Vui lòng không click liên tục!',
+            ], 429);
         }
 
-        $generated = $aiService->rewriteScrapedArticle(
-            $crawlResult['text_content'],
-            $crawlResult['title'],
-            $url
-        );
-
-        $execMs = (int) round((hrtime(true) - $startTime) / 1e+6);
-
-        $job = AiContentJob::query()->create([
-            'job_type' => 'url_crawl_rewrite',
-            'source_url' => $url,
-            'target_topic' => $crawlResult['title'],
-            'raw_scraped_text' => $crawlResult['text_content'],
-            'generated_markdown' => $generated['content_markdown'],
-            'generated_metadata' => [
-                'title' => $generated['title'],
-                'slug' => $generated['slug'],
-                'excerpt' => $generated['excerpt'],
-                'faqs' => $generated['faqs'],
-                'featured_image_url' => $crawlResult['featured_image'],
-                'is_live_ai' => $generated['is_live_ai'] ?? false,
-            ],
-            'status' => 'completed',
-            'execution_time_ms' => $execMs,
-        ]);
-
-        $autoSave = $request->boolean('auto_save', false);
-        $articleData = null;
-
-        if ($autoSave) {
-            $autoPublish = (bool) SettingService::get('ai_auto_publish', true);
-            $status = $autoPublish ? 'published' : 'draft';
-
-            $title = trim((string) $generated['title']);
-            if (empty($title) || str_starts_with($title, '```') || strtolower($title) === 'json') {
-                $title = trim((string) $crawlResult['title']) ?: 'Bài Viết Phân Tích Công Nghệ';
+        try {
+            // 2. Chống duplicate article (Idempotency check)
+            if (AiContentJob::query()->where('source_url', $url)->where('status', 'completed')->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Bài viết từ URL này đã tồn tại trong hệ thống.',
+                ], 422);
             }
 
-            $contentMd = (string) $generated['content_markdown'];
-            if (str_starts_with($contentMd, '```json') || (str_starts_with($contentMd, '{') && str_contains($contentMd, '"content_markdown"'))) {
-                $sanitized = \Application\Ai\Services\LlmJsonSanitizer::parseArticleJson($contentMd, $title);
-                $contentMd = $sanitized['content_markdown'];
-                $title = ! empty($sanitized['title']) && ! str_starts_with($sanitized['title'], '```') ? $sanitized['title'] : $title;
-            }
-
-            $slug = Str::slug($title);
-            if (empty($slug) || $slug === 'json' || str_starts_with($slug, 'json-')) {
-                $slug = Str::slug(trim((string) $crawlResult['title']) ?: 'bai-viet-cong-nghe-' . date('Ymd'));
-            }
-
-            $count = Article::query()->where('slug', 'like', "{$slug}%")->count();
-            if ($count > 0) {
-                $slug .= '-' . ($count + 1);
-            }
-
-            $defaultCategory = ContentCategory::query()->first();
-            $categoryId = $defaultCategory ? $defaultCategory->id : 1;
-
-            $schemaMarkup = null;
-            if (! empty($generated['faqs'])) {
-                $schemaMarkup = [
-                    '@context' => 'https://schema.org',
-                    '@type' => 'FAQPage',
-                    'mainEntity' => array_map(fn ($f): array => [
-                        '@type' => 'Question',
-                        'name' => $f['question'],
-                        'acceptedAnswer' => [
-                            '@type' => 'Answer',
-                            'text' => $f['answer'],
-                        ],
-                    ], (array) $generated['faqs']),
-                ];
-            }
-
-            $article = Article::query()->create([
-                'author_id' => Auth::id() ?? 1,
-                'category_id' => $categoryId,
-                'type' => 'news',
-                'slug' => $slug,
-                'title' => $title,
-                'excerpt' => $generated['excerpt'],
-                'content_markdown' => $contentMd,
-                'content_html' => nl2br(htmlspecialchars($contentMd, ENT_QUOTES, 'UTF-8')),
-                'featured_image_url' => $crawlResult['featured_image'],
-                'meta_title' => $generated['seo_title'],
-                'meta_description' => $generated['seo_description'],
-                'schema_markup' => $schemaMarkup,
-                'status' => $status,
-                'published_at' => ('published' === $status) ? now() : null,
+            // 3. Khởi tạo bản ghi Job ở trạng thái pending
+            $jobRecord = AiContentJob::query()->create([
+                'job_type' => 'url_crawl_rewrite',
+                'source_url' => $url,
+                'status' => 'pending',
             ]);
 
-            $job->update(['post_id' => $article->id]);
+            // 4. Thực thi đồng bộ trực tiếp (phù hợp VPS gọn nhẹ không cần queue worker/Redis)
+            ProcessAiCrawlAndRewriteJob::dispatchSync(
+                sourceUrl: $url,
+                jobRecordId: $jobRecord->id,
+                autoSave: $request->boolean('auto_save', false),
+                authorId: Auth::id() ? (int) Auth::id() : 1,
+            );
 
-            $articleData = [
-                'id' => $article->id,
-                'slug' => $article->slug,
-                'url' => url('/articles/' . $article->slug),
-                'status' => $status,
-            ];
+            $jobRecord->refresh();
+            $jobRecord->load('article');
+
+            if ($jobRecord->status === 'failed') {
+                return response()->json([
+                    'success' => false,
+                    'message' => $jobRecord->error_message ?: 'Lỗi khi cào dữ liệu từ URL.',
+                ], 422);
+            }
+
+            return response()->json([
+                'success' => true,
+                'is_async' => false,
+                'job_id' => $jobRecord->id,
+                'execution_time_ms' => $jobRecord->execution_time_ms,
+                'data' => array_merge((array) ($jobRecord->generated_metadata ?? []), [
+                    'content_markdown' => $jobRecord->generated_markdown,
+                ]),
+                'article' => $jobRecord->article ? [
+                    'id' => $jobRecord->article->id,
+                    'slug' => $jobRecord->article->slug,
+                    'url' => url('/articles/' . $jobRecord->article->slug),
+                    'status' => $jobRecord->article->status,
+                ] : null,
+            ]);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * AJAX action: Poll AI content job status from database.
+     */
+    public function checkJobStatus(int $id): JsonResponse
+    {
+        /** @var AiContentJob|null $job */
+        $job = AiContentJob::query()->with('article')->find($id);
+        if (! $job) {
+            return response()->json([
+                'success' => false,
+                'message' => "Không tìm thấy Job #{$id}.",
+            ], 404);
         }
 
         return response()->json([
             'success' => true,
             'job_id' => $job->id,
-            'execution_time_ms' => $execMs,
-            'article' => $articleData,
-            'data' => array_merge($generated, [
-                'featured_image_url' => $crawlResult['featured_image'],
-                'source_domain' => $crawlResult['domain'],
-                'source_words' => $crawlResult['word_count'],
-            ]),
+            'status' => $job->status, // pending, processing, completed, failed
+            'execution_time_ms' => $job->execution_time_ms,
+            'error_message' => $job->error_message,
+            'data' => $job->generated_metadata,
+            'article' => $job->article ? [
+                'id' => $job->article->id,
+                'slug' => $job->article->slug,
+                'url' => url('/articles/' . $job->article->slug),
+                'status' => $job->article->status,
+            ] : null,
         ]);
     }
 
@@ -338,26 +308,28 @@ class AdminAiCrawlerController
             }
         }
 
-        $article = Article::query()->create([
-            'author_id' => Auth::id() ?? 1,
-            'category_id' => $validated['category_id'],
-            'type' => $validated['type'],
-            'slug' => $slug,
-            'title' => $validated['title'],
-            'excerpt' => $validated['excerpt'],
-            'content_markdown' => $validated['content_markdown'],
-            'content_html' => nl2br(htmlspecialchars($validated['content_markdown'], ENT_QUOTES, 'UTF-8')),
-            'featured_image_url' => $validated['featured_image_url'],
-            'meta_title' => $validated['title'] . ' — TechHub Review',
-            'meta_description' => $validated['excerpt'],
-            'schema_markup' => $schemaMarkup,
-            'status' => $validated['status'],
-            'published_at' => ('published' === $validated['status']) ? now() : null,
-        ]);
+        DB::transaction(function () use ($validated, $slug, $schemaMarkup): void {
+            $article = Article::query()->create([
+                'author_id' => Auth::id() ?? 1,
+                'category_id' => $validated['category_id'],
+                'type' => $validated['type'],
+                'slug' => $slug,
+                'title' => $validated['title'],
+                'excerpt' => $validated['excerpt'],
+                'content_markdown' => $validated['content_markdown'],
+                'content_html' => Str::markdown($validated['content_markdown']),
+                'featured_image_url' => $validated['featured_image_url'],
+                'meta_title' => $validated['title'] . ' — TechHub Review',
+                'meta_description' => $validated['excerpt'],
+                'schema_markup' => $schemaMarkup,
+                'status' => $validated['status'],
+                'published_at' => ('published' === $validated['status']) ? now() : null,
+            ]);
 
-        if (! empty($validated['job_id'])) {
-            AiContentJob::query()->where('id', $validated['job_id'])->update(['post_id' => $article->id]);
-        }
+            if (! empty($validated['job_id'])) {
+                AiContentJob::query()->where('id', $validated['job_id'])->update(['post_id' => $article->id]);
+            }
+        });
 
         return redirect()->route('admin.articles.index')->with('success', '🎉 Bài viết AI đã được xuất bản lên hệ thống thành công!');
     }

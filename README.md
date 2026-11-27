@@ -113,7 +113,7 @@ php artisan serve --port=9022
 # 1. Tạo file cấu hình cho Docker
 cp .env.docker.example .env
 
-# 2. Khởi động toàn bộ stack (Nginx, PHP 8.3 FPM, MySQL 8.0, Redis 7, phpMyAdmin)
+# 2. Khởi động toàn bộ stack (Nginx, PHP 8.3 FPM, MySQL 8.0)
 docker compose up -d --build
 
 # 3. Chạy Migration và nạp dữ liệu

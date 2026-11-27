@@ -10,6 +10,7 @@ use Domain\Tool\Entities\ToolExecution;
 use Domain\Tool\Repositories\ToolRepositoryContract;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 
 class ToolRepository implements ToolRepositoryContract
 {
@@ -44,18 +45,8 @@ class ToolRepository implements ToolRepositoryContract
     /**
      * @return Collection<int, Tool>
      */
-    public function getTools(?string $categorySlug = null, ?string $search = null): Collection
+    public function getTools(?string $categorySlug = null, ?string $search = null): CursorPaginator
     {
-        if ( ! $categorySlug && ! $search) {
-            return Cache::remember('techhub_all_active_tools', 3600, function (): Collection {
-                return Tool::query()
-                    ->with('category')
-                    ->where('is_active', true)
-                    ->orderByDesc('execution_count')
-                    ->get();
-            });
-        }
-
         $query = Tool::query()
             ->with('category')
             ->where('is_active', true);
@@ -74,7 +65,10 @@ class ToolRepository implements ToolRepositoryContract
             });
         }
 
-        return $query->orderByDesc('execution_count')->get();
+        return $query->orderByDesc('execution_count')
+            ->orderByDesc('id')
+            ->cursorPaginate(15)
+            ->withQueryString();
     }
 
     public function getToolBySlug(string $slug): ?Tool

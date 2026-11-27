@@ -38,6 +38,7 @@ Route::controller(\Presentation\Http\Controllers\Web\ArticleController::class)->
 // Web Games
 Route::controller(\Presentation\Http\Controllers\Web\GameController::class)->group(function (): void {
     Route::get('/games', 'index')->name('games.index');
+    Route::get('/games/load-more', 'loadMore')->name('games.load-more');
     Route::get('/games/{slug}', 'show')->name('games.show');
     Route::post('/games/{slug}/play', 'play')->name('games.play');
 });

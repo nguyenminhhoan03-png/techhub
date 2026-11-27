@@ -7,6 +7,7 @@ namespace Domain\Tool\Repositories;
 use Domain\Tool\Entities\Tool;
 use Domain\Tool\Entities\ToolCategory;
 use Domain\Tool\Entities\ToolExecution;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Collection;
 
 interface ToolRepositoryContract
@@ -28,7 +29,7 @@ interface ToolRepositoryContract
      *
      * @return Collection<int, Tool>
      */
-    public function getTools(?string $categorySlug = null, ?string $search = null): Collection;
+    public function getTools(?string $categorySlug = null, ?string $search = null): CursorPaginator;
 
     /**
      * Get tool by slug.

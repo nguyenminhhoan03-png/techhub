@@ -15,6 +15,7 @@
 7. [JavaScript Patterns](#7-javascript-patterns)
 8. [Deployment Checklist](#8-deployment-checklist)
 9. [Lỗi Thường Gặp & Fix Nhanh](#9-lỗi-thường-gặp--fix-nhanh)
+10. [Event-Driven, Redis Queue & Laravel Octane](#10-event-driven-redis-queue--laravel-octane)
 
 ---
 
@@ -348,7 +349,44 @@ docker compose ps             # kiểm tra status
 | Lighthouse main-thread cao (>3s)   | Inline style="" quá nhiều           | Chuyển sang CSS class trong techhub.css           |
 | window.dispatchEvent(resize) fail  | Cross-origin iframe barrier         | Dùng phương pháp reload src (blank → original)   |
 | Orphan containers warning          | Service bị rename trong compose     | docker compose up -d --remove-orphans             |
+| Octane undefined SIGINT/SIGTERM    | Windows không có extension pcntl    | Bỏ qua lắng nghe signal POSIX trên Windows        |
+| Octane posix_kill undefined        | Windows không có ext-posix          | Dùng fallback tasklist/taskkill trong PosixExt    |
+| Octane cannot find module chokidar | Thiếu dependency watch              | npm install --save-dev chokidar                   |
+| RoadRunner ext-sockets missing     | Laragon php.ini comment sockets     | Bật extension=sockets trong php.ini               |
 
 ---
 
-*Cập nhật lần cuối: 2026-08-24*
+## 10. Event-Driven, Redis Queue & Laravel Octane
+
+### 10.1. Tách Rời Bất Đồng Bộ Với Redis Queue (AI Crawler)
+* **Vấn đề cũ:** Khi Admin bấm Cào bài viết & Gọi Gemini AI, PHP-FPM bị block 15s – 30s. Nếu 10 admin cùng bấm thì toàn bộ worker pool của server bị nghẽn (Denial of Service).
+* **Giải pháp mới:**
+  * Endpoint HTTP chỉ tạo bản ghi `pending` trong DB và đẩy Job vào queue `ai-crawler`:
+    ```php
+    ProcessAiCrawlAndRewriteJob::dispatch(sourceUrl: $url, jobRecordId: $job->id)->onQueue('ai-crawler');
+    ```
+  * Trả về JSON trong `< 30ms`. Frontend polling mỗi 2.5s qua `/admin/ai-studio/jobs/{id}/status`.
+  * Background Worker độc lập xử lý:
+    ```bash
+    php artisan queue:work redis --queue=ai-crawler,default --tries=2 --timeout=180
+    ```
+  * Áp dụng **Atomic Lock** (`Cache::lock('techhub:lock:crawl:' . md5($url), 30)`) và giải phóng trong khối `finally` để chống Race Condition & Idempotency.
+
+### 10.2. Laravel Octane (RoadRunner Engine trên Windows & Linux)
+* Chuyển ứng dụng sang chạy In-Memory trên RAM qua RoadRunner (`rr.exe`).
+* **Lệnh khởi động chuẩn:**
+  ```powershell
+  # Local Development (kèm auto-reload khi Ctrl+S):
+  php artisan octane:start --port=9022 --workers=4 --watch
+
+  # Production VPS Linux:
+  php artisan octane:start --port=9022 --workers=8
+  ```
+* **Cấu hình an toàn trong `config/octane.php`:**
+  * `max_requests => 500`: Tự động tái sinh worker định kỳ, triệt tiêu 100% rủi ro Memory Leak.
+  * `warm`: Nạp sẵn `ToolRegistryContract` vào RAM khi boot để phản hồi API công cụ trong 1ms.
+
+---
+
+*Cập nhật lần cuối: 2026-09-13 (Nâng cấp Redis Queue & Laravel Octane)*
+

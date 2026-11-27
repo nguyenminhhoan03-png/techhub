@@ -4,7 +4,7 @@ FROM php:8.3-fpm-alpine
 # Set working directory
 WORKDIR /var/www/html
 
-# Install system dependencies & build tools
+# Install system dependencies & PHP extensions cleanly (no PECL Redis)
 RUN apk update && apk add --no-cache \
     curl \
     git \
@@ -16,13 +16,10 @@ RUN apk update && apk add --no-cache \
     libzip-dev \
     libxml2-dev \
     oniguruma-dev \
-    linux-headers \
     $PHPIZE_DEPS \
     bash \
-    mysql-client
-
-# Configure and install PHP extensions
-RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
+    mysql-client \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j$(nproc) \
         pdo \
         pdo_mysql \
@@ -32,12 +29,9 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
         bcmath \
         gd \
         zip \
-        opcache
-
-# Install Redis extension via PECL
-RUN pecl install redis \
-    && docker-php-ext-enable redis \
-    && apk del $PHPIZE_DEPS
+        opcache \
+    && apk del $PHPIZE_DEPS \
+    && rm -rf /var/cache/apk/*
 
 # Get latest Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer

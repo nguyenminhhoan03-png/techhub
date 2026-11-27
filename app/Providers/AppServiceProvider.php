@@ -42,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         \Illuminate\Pagination\Paginator::defaultView('vendor.pagination.default');
+        \Illuminate\Pagination\Paginator::defaultSimpleView('vendor.pagination.cursor');
         $this->configureModels();
         $this->configureDatabaseSecurity();
         $this->configureUrl();
@@ -57,7 +58,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Enforce strict mode in non-production environments
         // Prevents N+1 queries (preventLazyLoading), silently discarding attributes, and missing attributes
-        Model::shouldBeStrict( ! $this->app->isProduction());
+        Model::shouldBeStrict(! $this->app->isProduction());
     }
 
     /**
@@ -73,7 +74,7 @@ class AppServiceProvider extends ServiceProvider
      */
     private function configureUrl(): void
     {
-        if ( ! $this->app->isLocal()) {
+        if (! $this->app->isLocal()) {
             URL::forceScheme('https');
         }
     }
@@ -122,5 +123,52 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('sensitive', fn(Request $request) => Limit::perMinute(10)->by($request->user()?->id ?: $request->ip()));
+
+        RateLimiter::for('tools-execute', function (Request $request) {
+            $slug = (string) $request->route('slug');
+            $identifier = $request->user()?->id ?: ($request->ip() ?: '127.0.0.1');
+            if (in_array($slug, ['proxy-checker', 'api-tester'], true)) {
+                return Limit::perMinute(10)
+                    ->by("tool:heavy:{$slug}:{$identifier}")
+                    ->response(function () use ($slug) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => "Công cụ [{$slug}] yêu cầu kết nối mạng ra ngoài. Bạn chỉ được chạy tối đa 10 lần/phút để đảm bảo an toàn cho máy chủ.",
+                            'code' => 'RATE_LIMIT_HEAVY_TOOL',
+                        ], 429);
+                    });
+            }
+            if (in_array($slug, ['image-compressor', 'pdf-to-excel', 'image-metadata'], true)) {
+                return Limit::perMinute(20)
+                    ->by("tool:medium:{$slug}:{$identifier}")
+                    ->response(function () {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Bạn đã thực hiện tác vụ xử lý tệp quá nhanh. Vui lòng đợi 1 phút trước khi tiếp tục.',
+                            'code' => 'RATE_LIMIT_MEDIA_TOOL',
+                        ], 429);
+                    });
+            }
+
+            return Limit::perMinute(60)
+                ->by("tool:standard:{$slug}:{$identifier}")
+                ->response(function () {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Bạn đã gửi quá nhiều yêu cầu thực thi công cụ. Vui lòng thử lại sau 1 phút.',
+                        'code' => 'TOO_MANY_REQUESTS',
+                    ], 429);
+                });
+        });
+        RateLimiter::for('admin-login', function (Request $request) {
+            $throttleKey = mb_strtolower((string) $request->input('email', '')) . '|' . $request->ip();
+            return Limit::perMinutes(15, 5)
+                ->by($throttleKey)
+                ->response(function () {
+                    return back()->withErrors([
+                        'email' => 'Quá nhiều lần thử đăng nhập thất bại. Hệ thống đã tạm khóa tài khoản/IP trong 15 phút để đảm bảo an toàn.',
+                    ]);
+                });
+        });
     }
 }

@@ -8,6 +8,7 @@
     $heroSubtitle = $isEn
         ? SettingService::get('hero_subtitle_en', __('hero_subtitle'))
         : SettingService::get('hero_subtitle', __('hero_subtitle'));
+    $totalToolsCount = $categories->sum('tools_count') ?: $tools->count();
 @endphp
 @extends('layouts.app')
 
@@ -117,7 +118,7 @@
         {{-- Stats Grid --}}
         <div class="stats-grid">
             <div class="stat-box">
-                <span class="stat-number gradient-text">{{ $tools->count() }}+</span>
+                <span class="stat-number gradient-text">{{ $totalToolsCount }}+</span>
                 <span class="stat-label">{{ __('all_tools') }}</span>
             </div>
             <div class="stat-box">
@@ -151,7 +152,7 @@
             <div class="swiper-wrapper">
                 <div class="swiper-slide">
                     <a href="{{ url('/tools') }}" data-filter-category="" class="cat-tab {{ !request('category') ? 'active' : '' }}">
-                        <span style="display: flex; align-items: center;"><x-heroicon-s-bolt style="width: 1.2em; height: 1.2em;" /></span> <span>{{ __('all_tools') }} ({{ $tools->count() }})</span>
+                        <span style="display: flex; align-items: center;"><x-heroicon-s-bolt style="width: 1.2em; height: 1.2em;" /></span> <span>{{ __('all_tools') }} ({{ $totalToolsCount }})</span>
                     </a>
                 </div>
                 @foreach($categories as $category)
@@ -196,7 +197,7 @@
                 <p style="margin-top: 0.35rem;">{{ __('popular_tools_subtitle') }}</p>
             </div>
             <a href="{{ url('/tools') }}" class="btn btn-secondary btn-sm">
-                {{ __('view_all_tools', ['count' => $tools->count()]) }}
+                {{ __('view_all_tools', ['count' => $totalToolsCount]) }}
             </a>
         </div>
 
@@ -247,6 +248,12 @@
                 </div>
             @endforeach
         </div>
+
+        @if(method_exists($tools, 'hasPages') && $tools->hasPages())
+            <div style="margin-top: 2.5rem; display: flex; justify-content: center;">
+                {{ $tools->links() }}
+            </div>
+        @endif
 
     </div>
 </section>

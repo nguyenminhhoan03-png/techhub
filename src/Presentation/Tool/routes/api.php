@@ -9,5 +9,5 @@ Route::prefix('tools')->controller(ToolController::class)->group(function (): vo
     Route::get('categories', 'indexCategories');
     Route::get('/', 'index');
     Route::get('{slug}', 'show');
-    Route::post('{slug}/execute', 'execute')->middleware('throttle:api');
+    Route::post('{slug}/execute', 'execute')->middleware('throttle:tools-execute');
 });

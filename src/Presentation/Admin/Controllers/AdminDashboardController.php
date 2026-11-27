@@ -9,18 +9,23 @@ use Domain\Tool\Entities\Tool;
 use Domain\Tool\Entities\ToolExecution;
 use Domain\User\Entities\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Cache;
 use Presentation\Controller;
 
 class AdminDashboardController extends Controller
 {
     public function index(): View
     {
-        $totalUsers = User::query()->count();
-        $totalTools = Tool::query()->count();
-        $activeTools = Tool::query()->where('is_active', true)->count();
-        $totalExecutions = Tool::query()->sum('execution_count');
-        $activeAds = Advertisement::query()->where('is_active', true)->count();
-        $totalAdClicks = Advertisement::query()->sum('clicks_count');
+        $stats = Cache::remember('admin:dashboard:stats', 60, function (): array {
+            return [
+                'totalUsers' => User::query()->count(),
+                'totalTools' => Tool::query()->count(),
+                'activeTools' => Tool::query()->where('is_active', true)->count(),
+                'totalExecutions' => (int) Tool::query()->sum('execution_count'),
+                'activeAds' => Advertisement::query()->where('is_active', true)->count(),
+                'totalAdClicks' => (int) Advertisement::query()->sum('clicks_count'),
+            ];
+        });
 
         $recentExecutions = ToolExecution::query()
             ->with('tool')
@@ -35,12 +40,12 @@ class AdminDashboardController extends Controller
             ->get();
 
         return view('admin.dashboard.index', [
-            'totalUsers' => $totalUsers,
-            'totalTools' => $totalTools,
-            'activeTools' => $activeTools,
-            'totalExecutions' => $totalExecutions,
-            'activeAds' => $activeAds,
-            'totalAdClicks' => $totalAdClicks,
+            'totalUsers' => $stats['totalUsers'],
+            'totalTools' => $stats['totalTools'],
+            'activeTools' => $stats['activeTools'],
+            'totalExecutions' => $stats['totalExecutions'],
+            'activeAds' => $stats['activeAds'],
+            'totalAdClicks' => $stats['totalAdClicks'],
             'recentExecutions' => $recentExecutions,
             'topTools' => $topTools,
         ]);

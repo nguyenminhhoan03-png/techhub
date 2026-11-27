@@ -32,7 +32,7 @@ class AdminHardwareController
             $query->where('category_id', $categoryId);
         }
 
-        $products = $query->paginate(15)->withQueryString();
+        $products = $query->orderByDesc('id')->cursorPaginate(15)->withQueryString();
         $categories = ProductCategory::query()->get();
 
         return view('admin.hardware.index', [

@@ -8,29 +8,49 @@ use Domain\Game\Entities\Game;
 use Domain\Game\Entities\GameCategory;
 use Domain\Game\Repositories\GameRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 final class GameRepository implements GameRepositoryInterface
 {
     public function getCategories(): Collection
     {
-        return GameCategory::query()
+        $categories = GameCategory::query()
             ->where('is_active', true)
-            ->whereHas('activeGames')
             ->orderBy('sort_order')
-            ->with(['activeGames' => fn ($q) => $q->with('category')->orderByDesc('is_featured')->orderByDesc('play_count')])
-            ->withCount(['activeGames as games_count'])
             ->get();
-    }
 
+        $counts = $this->getCategoryCounts();
+
+        $categories = $categories->filter(function ($category) use ($counts): bool {
+            $category->games_count = max(0, (int) ($counts[$category->id] ?? 0));
+            return $category->games_count > 0;
+        })->values();
+
+        if ($categories->isEmpty()) {
+            return $categories;
+        }
+
+        $categories->each(function ($category): void {
+            $category->setRelation(
+                'activeGames',
+                $this->getCategoryGamesCursor($category->id, 8)
+            );
+        });
+
+        return $categories;
+    }
     public function getFeaturedGames(int $limit = 4): Collection
     {
-        return Game::query()
-            ->where('is_active', true)
-            ->where('is_featured', true)
-            ->with('category')
-            ->orderByDesc('play_count')
-            ->limit($limit)
-            ->get();
+        return Cache::remember("games:featured_spotlight_{$limit}", 1800, function () use ($limit) {
+            return Game::query()
+                ->where('is_active', true)
+                ->where('is_featured', true)
+                ->with('category')
+                ->orderByDesc('play_count')
+                ->limit($limit)
+                ->get();
+        });
     }
 
     public function getAllActive(?string $categorySlug = null, ?string $search = null, ?string $sort = null, ?string $difficulty = null): Collection
@@ -40,7 +60,7 @@ final class GameRepository implements GameRepositoryInterface
             ->with('category');
 
         if ($categorySlug) {
-            $query->whereHas('category', fn ($q) => $q->where('slug', $categorySlug));
+            $query->whereHas('category', fn($q) => $q->where('slug', $categorySlug));
         }
 
         if ($difficulty && in_array($difficulty, ['easy', 'medium', 'hard'], true)) {
@@ -112,19 +132,19 @@ final class GameRepository implements GameRepositoryInterface
                 $expandedKeywords = array_merge($expandedKeywords, $tokens);
             }
 
-            $uniqueKeywords = array_unique(array_filter($expandedKeywords, fn ($k) => mb_strlen(trim($k)) >= 2));
+            $uniqueKeywords = array_unique(array_filter($expandedKeywords, fn($k) => mb_strlen(trim($k)) >= 2));
 
             $query->where(function ($q) use ($uniqueKeywords, $rawSearch) {
                 $q->where('name', 'like', "%{$rawSearch}%")
-                  ->orWhere('slug', 'like', "%{$rawSearch}%")
-                  ->orWhere('summary', 'like', "%{$rawSearch}%");
+                    ->orWhere('slug', 'like', "%{$rawSearch}%")
+                    ->orWhere('summary', 'like', "%{$rawSearch}%");
 
                 foreach ($uniqueKeywords as $kw) {
                     $q->orWhere('name', 'like', "%{$kw}%")
-                      ->orWhere('slug', 'like', "%{$kw}%")
-                      ->orWhere('summary', 'like', "%{$kw}%")
-                      ->orWhere('description_markdown', 'like', "%{$kw}%")
-                      ->orWhereHas('category', fn ($catQ) => $catQ->where('name', 'like', "%{$kw}%"));
+                        ->orWhere('slug', 'like', "%{$kw}%")
+                        ->orWhere('summary', 'like', "%{$kw}%")
+                        ->orWhere('description_markdown', 'like', "%{$kw}%")
+                        ->orWhereHas('category', fn($catQ) => $catQ->where('name', 'like', "%{$kw}%"));
                 }
             });
         }
@@ -140,6 +160,39 @@ final class GameRepository implements GameRepositoryInterface
         return $query->get();
     }
 
+    public function getPaginatedActive(?string $categorySlug = null, ?string $search = null, ?string $sort = null, ?string $difficulty = null, int $perPage = 18): \Illuminate\Contracts\Pagination\CursorPaginator
+    {
+        $query = Game::query()
+            ->where('is_active', true)
+            ->with('category');
+
+        if ($categorySlug) {
+            $query->whereHas('category', fn($q) => $q->where('slug', $categorySlug));
+        }
+
+        if ($difficulty && in_array($difficulty, ['easy', 'medium', 'hard'], true)) {
+            $query->where('difficulty', $difficulty);
+        }
+
+        if ($search) {
+            $rawSearch = trim($search);
+            $query->where(function ($q) use ($rawSearch) {
+                $q->where('name', 'like', "%{$rawSearch}%")
+                    ->orWhere('slug', 'like', "%{$rawSearch}%")
+                    ->orWhere('summary', 'like', "%{$rawSearch}%");
+            });
+        }
+
+        match ($sort) {
+            'latest'    => $query->orderByDesc('created_at')->orderByDesc('id'),
+            'plays'     => $query->orderByDesc('play_count')->orderByDesc('id'),
+            'title_asc' => $query->orderBy('name')->orderBy('id'),
+            default     => $query->orderByDesc('is_featured')->orderByDesc('play_count')->orderByDesc('id'),
+        };
+
+        return $query->cursorPaginate($perPage)->withQueryString();
+    }
+
     public function findBySlug(string $slug): ?Game
     {
         return Game::query()
@@ -149,8 +202,63 @@ final class GameRepository implements GameRepositoryInterface
             ->first();
     }
 
+    public function getCategoryGamesCursor(int $categoryId, int $limit = 8, ?string $cursor = null): \Illuminate\Contracts\Pagination\CursorPaginator
+    {
+        return Game::query()
+            ->select([
+                'id',
+                'category_id',
+                'slug',
+                'name',
+                'summary',
+                'thumbnail_url',
+                'difficulty',
+                'play_count',
+                'is_featured',
+            ])
+            ->where('category_id', $categoryId)
+            ->where('is_active', true)
+            ->with('category')
+            ->orderByDesc('is_featured')
+            ->orderByDesc('play_count')
+            ->orderByDesc('id')
+            ->cursorPaginate($limit, ['*'], 'cursor', $cursor);
+    }
+
+    public function getRelatedGames(int $categoryId, int $excludeGameId, int $limit = 4): Collection
+    {
+        return Cache::remember("games:related:cat_{$categoryId}_ex_{$excludeGameId}", 3600, function () use ($categoryId, $excludeGameId, $limit) {
+            return Game::query()
+                ->select([
+                    'id', 'category_id', 'slug', 'name', 'summary',
+                    'thumbnail_url', 'difficulty', 'play_count', 'is_featured',
+                ])
+                ->where('category_id', $categoryId)
+                ->where('id', '!=', $excludeGameId)
+                ->where('is_active', true)
+                ->with('category')
+                ->orderByDesc('play_count')
+                ->limit($limit)
+                ->get();
+        });
+    }
+
     public function incrementPlayCount(Game $game): void
     {
         $game->incrementPlayCount();
+    }
+
+    private function getCategoryCounts(): array
+    {
+        return Cache::remember('games:category_counts', 3600, function (): array {
+            return DB::table('games')
+                ->where('is_active', true)
+                ->whereNull('deleted_at')
+                ->groupBy('category_id')
+                ->select('category_id', DB::raw('count(*) as total'))
+                ->pluck('total', 'category_id')
+                ->mapWithKeys(fn($total, $catId) => [(string) $catId => (int) $total])
+                ->toArray();
+        });
     }
 }

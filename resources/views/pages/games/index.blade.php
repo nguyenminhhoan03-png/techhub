@@ -208,22 +208,26 @@
                     </button>
                 </div>
 
-                {{-- SEARCH OR CATEGORY FILTER ACTIVE VIEW --}}
-                @if($activeCategory || $search)
+                {{-- SEARCH OR CATEGORY FILTER OR ALL GAMES VIEW --}}
+                @if($activeCategory || $search || ($viewAll ?? false))
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem;">
                         <div>
                             <h1 style="font-size: 1.65rem; margin-bottom: 0.25rem;">
                                 @if($activeCategory)
                                     {{ $activeCategory->icon }} {{ $activeCategory->name }}
-                                @else
+                                @elseif($search)
                                     🔍 Kết quả tìm kiếm: <span class="gradient-text">"{{ e($search) }}"</span>
+                                @else
+                                    🎮 Toàn Bộ <span class="gradient-text">Kho Game TechHub</span>
                                 @endif
                             </h1>
                             <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0;">
                                 @if($activeCategory)
                                     {{ $activeCategory->description }} ({{ $games->count() }} games)
-                                @else
+                                @elseif($search)
                                     Tìm thấy <strong>{{ $games->count() }}</strong> trò chơi phù hợp.
+                                @else
+                                    Khám phá kho hơn <strong>{{ number_format($totalGamesCount) }}</strong> tựa game tuyển chọn siêu tốc.
                                 @endif
                             </p>
                         </div>
@@ -236,6 +240,9 @@
                                 @endif
                                 @if($categorySlug)
                                     <input type="hidden" name="category" value="{{ $categorySlug }}">
+                                @endif
+                                @if(request('all'))
+                                    <input type="hidden" name="all" value="1">
                                 @endif
 
                                 <select name="sort" onchange="this.form.submit()" style="padding: 0.45rem 0.85rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-main); font-size: 0.82rem; font-weight: 600; outline: none; cursor: pointer;">
@@ -272,15 +279,38 @@
                             </div>
                         </div>
                     @else
-                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.25rem;">
+                        <div class="games-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.25rem;">
                             @foreach($games as $game)
                                 @include('pages.games.partials.game_card', ['game' => $game])
                             @endforeach
                         </div>
+
+                        @if(method_exists($games, 'hasPages') && $games->hasPages())
+                            <div style="margin-top: 2.5rem; display: flex; justify-content: center;">
+                                {{ $games->links() }}
+                            </div>
+                        @endif
                     @endif
 
                 {{-- DEFAULT PORTAL HOME VIEW (CrazyGames Bento Hero + Categorized Rows) --}}
                 @else
+
+                    {{-- Recently Played Games (Session) --}}
+                    @if(isset($recentlyPlayed) && $recentlyPlayed->isNotEmpty())
+                        <section style="margin-bottom: 2.25rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.25rem;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+                                <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem;">
+                                    <span>⏱️</span> <span>Vừa Chơi Gần Đây</span>
+                                </h2>
+                                <span style="font-size: 0.78rem; color: var(--text-muted); font-style: italic;">Lưu tự động từ phiên chơi</span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+                                @foreach($recentlyPlayed as $recentGame)
+                                    @include('pages.games.partials.game_card', ['game' => $recentGame])
+                                @endforeach
+                            </div>
+                        </section>
+                    @endif
 
                     {{-- Hero Spotlight Bento Grid --}}
                     @php
@@ -396,15 +426,29 @@
                                     </div>
                                     <a href="{{ route('games.index', ['category' => $category->slug]) }}"
                                        style="font-size: 0.85rem; font-weight: 700; color: var(--accent-indigo); text-decoration: none; display: flex; align-items: center; gap: 0.25rem; white-space: nowrap;">
-                                        Xem tất cả ({{ $category->activeGames->count() }}) →
+                                        Xem tất cả ({{ number_format($category->games_count) }}) →
                                     </a>
                                 </div>
 
-                                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.25rem;">
+                                <div class="category-games-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.25rem;">
                                     @foreach($category->activeGames as $game)
                                         @include('pages.games.partials.game_card', ['game' => $game])
                                     @endforeach
                                 </div>
+
+                                @if(method_exists($category->activeGames, 'hasMorePages') && $category->activeGames->hasMorePages())
+                                    <div class="load-more-shelf-wrap" style="text-align: center; margin-top: 1.5rem;">
+                                        <button type="button"
+                                                class="btn-shelf-load-more"
+                                                data-category-id="{{ $category->id }}"
+                                                data-category-name="{{ $category->display_name }}"
+                                                data-next-cursor="{{ $category->activeGames->nextCursor()?->encode() }}"
+                                                onclick="loadMoreShelfGames(this)">
+                                            <span class="btn-text">⬇ Xem thêm 8 game {{ $category->display_name }}</span>
+                                            <span class="btn-spinner" style="display: none;">⏳ Đang tải...</span>
+                                        </button>
+                                    </div>
+                                @endif
                             </section>
                         @endif
                     @endforeach
@@ -568,5 +612,120 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initial check
     setTimeout(updateNavVisibility, 50);
 });
+
+// Load more 8 games per category shelf
+window.loadMoreShelfGames = async function(btn) {
+    const categoryId = btn.dataset.categoryId;
+    const categoryName = btn.dataset.categoryName;
+    const cursor = btn.dataset.nextCursor;
+    if (!categoryId || !cursor || btn.disabled) return;
+
+    const shelf = btn.closest('section');
+    const grid = shelf ? shelf.querySelector('.category-games-grid') : null;
+    if (!grid) return;
+
+    btn.disabled = true;
+    const textSpan = btn.querySelector('.btn-text');
+    const spinnerSpan = btn.querySelector('.btn-spinner');
+    if (textSpan) textSpan.style.display = 'none';
+    if (spinnerSpan) spinnerSpan.style.display = 'inline';
+
+    try {
+        const url = `{{ route('games.load-more') }}?category_id=${categoryId}&cursor=${encodeURIComponent(cursor)}`;
+        const res = await fetch(url, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        if (!res.ok) throw new Error('Network error');
+
+        const data = await res.json();
+        if (data.success && data.html) {
+            const temp = document.createElement('div');
+            temp.innerHTML = data.html;
+            const newCards = Array.from(temp.children);
+            newCards.forEach((card, idx) => {
+                card.classList.add('fade-in-game-card');
+                card.style.animationDelay = `${idx * 40}ms`;
+                grid.appendChild(card);
+            });
+
+            if (data.has_more && data.next_cursor) {
+                btn.dataset.nextCursor = data.next_cursor;
+                btn.disabled = false;
+                if (textSpan) textSpan.style.display = 'inline';
+                if (spinnerSpan) spinnerSpan.style.display = 'none';
+            } else {
+                const wrap = btn.closest('.load-more-shelf-wrap');
+                if (wrap) {
+                    wrap.innerHTML = `<span style="font-size: 0.85rem; color: var(--text-muted); font-style: italic;">✨ Đã hiển thị toàn bộ game nổi bật của ${categoryName}</span>`;
+                }
+            }
+        } else {
+            throw new Error('Invalid response');
+        }
+    } catch (err) {
+        console.error('Error loading more games:', err);
+        btn.disabled = false;
+        if (textSpan) textSpan.style.display = 'inline';
+        if (spinnerSpan) spinnerSpan.style.display = 'none';
+    }
+};
 </script>
+
+<style>
+.btn-shelf-load-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.6rem;
+    background: rgba(99, 102, 241, 0.08);
+    border: 1px solid rgba(99, 102, 241, 0.25);
+    border-radius: 9999px;
+    color: var(--accent-indigo, #4f46e5);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+    user-select: none;
+}
+.btn-shelf-load-more:hover {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: #ffffff;
+    border-color: transparent;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+}
+.btn-shelf-load-more:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none !important;
+}
+[data-theme="dark"] .btn-shelf-load-more,
+body.dark-mode .btn-shelf-load-more,
+.dark .btn-shelf-load-more {
+    background: rgba(99, 102, 241, 0.15);
+    border-color: rgba(129, 140, 248, 0.35);
+    color: #a5b4fc;
+}
+[data-theme="dark"] .btn-shelf-load-more:hover,
+body.dark-mode .btn-shelf-load-more:hover,
+.dark .btn-shelf-load-more:hover {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: #ffffff;
+}
+@keyframes fadeInCard {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.fade-in-game-card {
+    animation: fadeInCard 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+</style>
 @endsection

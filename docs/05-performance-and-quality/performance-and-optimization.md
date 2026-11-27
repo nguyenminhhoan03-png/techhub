@@ -116,3 +116,122 @@ $nextWeek = $date->addWeek();
 
 // $date vẫn giữ nguyên giá trị ban đầu, không bị thay đổi!
 ```
+
+---
+
+## ⚡ 6. Ép Xung Hiệu Năng 10X: Laravel Octane (RoadRunner Engine)
+
+TechHub áp dụng **Laravel Octane** kết hợp cùng **RoadRunner (Go-based application server)** để chuyển dịch toàn bộ ứng dụng từ mô hình *Request-Lifecycle Chết (PHP-FPM)* sang mô hình *Tiến Trình Thường Trú Bộ Nhớ (In-Memory Persistent Process)*.
+
+### 1. So Sánh Luồng Xử Lý (Lifecycle): PHP-FPM vs Laravel Octane
+
+```
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                               MÔ HÌNH TRUYỀN THỐNG: PHP-FPM                            │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│ Client Request                                                                         │
+│   │                                                                                    │
+│   ▼                                                                                    │
+│ [Nginx] ──FastCGI Socket──> [PHP-FPM Master] ──> [Worker Pool]                         │
+│                                                       │                                │
+│                                                       ▼ (TỐN 25ms - 40ms)              │
+│                                              1. Boot PHP Engine & OPcache              │
+│                                              2. Nạp Composer Autoload (hàng nghìn file)│
+│                                              3. Boot Laravel Framework Core            │
+│                                              4. Nạp Config, Routes, ServiceProviders  │
+│                                              5. Bắt tay tạo kết nối MySQL / Redis      │
+│                                              6. Xử lý Request Controller (1ms - 2ms)   │
+│                                              7. Render HTML / Trả JSON                 │
+│                                              8. Huỷ toàn bộ RAM & Đóng kết nối DB      │
+│                                                       │                                │
+│                                                       ▼                                │
+│                                            💀 Worker "CHẾT" / Reset hoàn toàn          │
+│                                            (Request tiếp theo lặp lại từ bước 1!)      │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                            MÔ HÌNH HIỆN ĐẠI: LARAVEL OCTANE                            │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│ Khi Khởi Động Server (Boot 1 Lần Duy Nhất):                                           │
+│   RoadRunner (rr.exe) ──> Khởi tạo Worker Pool (4 - 8 Workers nằm sẵn trong RAM)      │
+│   Framework + Config + Routes + ToolRegistry + DB Pool nạp sẵn vào RAM vĩnh viễn      │
+│                                                                                        │
+│ Client Request                                                                         │
+│   │                                                                                    │
+│   ▼                                                                                    │
+│ [RoadRunner (rr.exe)] (Xử lý hàng chục nghìn kết nối đồng thời qua Go Goroutines)      │
+│   │                                                                                    │
+│   ▼ (Giao tiếp siêu tốc qua IPC Pipes / Goridge Protocol)                              │
+│ [PHP Worker trong RAM] (Đang ở trạng thái "Nóng" - Warm)                               │
+│   1. Nhận Request Object                                                               │
+│   2. Chạy Middleware & Controller (Lấy Service từ RAM có sẵn trong 0.05ms)             │
+│   3. Trả Response về cho RoadRunner                                                    │
+│   4. Kích hoạt Octane RequestTerminated Listener:                                      │
+│      - Dọn dẹp Auth User, Session, Request Attributes                                  │
+│      - Giữ nguyên Framework, Routes, Singletons trong RAM                              │
+│   │                                                                                    │
+│   ▼ (TỔNG THỜI GIAN CHỈ MẤT 1ms – 3ms!)                                                │
+│ ⚡ Worker ngay lập tức sẵn sàng nhận Request tiếp theo mà KHÔNG cần boot lại!           │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 2. Bảng So Sánh Chỉ Số Kỹ Thuật
+
+| Tiêu chí | PHP-FPM Truyền Thống | Laravel Octane + RoadRunner | Cải thiện |
+| :--- | :--- | :--- | :--- |
+| **Thời gian khởi tạo mỗi request** | ~20ms – 35ms (Boot framework) | **0.00ms** (Đã nằm sẵn trong RAM) | **Triệt tiêu 100% chi phí boot** |
+| **Độ trễ phản hồi (Response Latency)** | 30ms – 60ms | **1ms – 3ms** | **Nhanh gấp 10 – 20 lần** |
+| **Throughput (Requests/Second)** | ~200 – 400 req/s | **2,500 – 5,000+ req/s** | **Chịu tải gấp 5 – 10 lần** |
+| **Tiêu hao CPU** | Cao (Liên tục nạp file & parse code) | Cực thấp (Chỉ tính toán logic thuần) | **Tiết kiệm 60% – 80% CPU** |
+| **Kết nối Database** | Mở/Đóng liên tục theo từng request | Persistent Connection Pool trong RAM | **Giảm tải áp lực I/O lên MySQL** |
+
+---
+
+### 3. Quy Tắc "Sống Còn" Chống Rò Rỉ Bộ Nhớ (Memory Leak)
+
+Vì mã nguồn nằm vĩnh viễn trong RAM, việc quản lý trạng thái (State Management) cần tuân thủ các quy tắc nghiêm ngặt:
+
+1. **Không lưu trữ User / Request vào biến `static` hoặc Singleton:**
+   * ❌ **Tuyệt đối cấm:**
+     ```php
+     class UserService {
+         public static ?User $currentUser = null; // Nguy cơ user A đọc nhầm data user B!
+     }
+     ```
+   * ✅ **Chuẩn mực:** Luôn lấy user từ Request context trong từng method:
+     ```php
+     public function handle(Request $request) {
+         $user = $request->user();
+     }
+     ```
+2. **Cấu hình Tự Động Tái Sinh Worker (`max_requests`):**
+   Trong `config/octane.php`:
+   ```php
+   'max_requests' => 500, // Cứ sau 500 request, RoadRunner tự làm mới worker ngầm
+   ```
+   Cơ chế này đảm bảo RAM của worker luôn được làm sạch định kỳ, triệt tiêu 100% rủi ro tích tụ bộ nhớ.
+3. **Nạp sẵn các Service Stateless vào RAM (`warm`):**
+   ```php
+   'warm' => [
+       ...Octane::defaultServicesToWarm(),
+       \Domain\Tool\Contracts\ToolRegistryContract::class,
+   ],
+   ```
+
+---
+
+### 4. Vận Hành & Khởi Động Octane
+
+```bash
+# 1. Chế độ Lập trình (Dev) - Tự reload khi sửa code (yêu cầu npm i -D chokidar):
+php artisan octane:start --port=9022 --workers=4 --watch
+
+# 2. Chế độ Production (VPS Linux / Docker):
+php artisan octane:start --port=9022 --workers=8
+
+# 3. Quản lý tiến trình:
+php artisan octane:status   # Kiểm tra trạng thái
+php artisan octane:reload   # Nạp lại RAM sau khi deploy code mới
+php artisan octane:stop     # Dừng server Octane
+```
+

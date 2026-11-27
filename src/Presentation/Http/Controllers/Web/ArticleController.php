@@ -43,20 +43,20 @@ class ArticleController
             });
         }
 
-        $articles = $query->paginate(12)->withQueryString();
+        $articles = $query->orderByDesc('id')->cursorPaginate(12)->withQueryString();
 
         // Auto-heal any corrupted articles if present on this page
         foreach ($articles as $art) {
             \Application\Ai\Services\LlmJsonSanitizer::cleanCorruptedArticle($art);
         }
 
-        $categories = ContentCategory::query()->where('is_active', true)->orderBy('sort_order')->get();
-        $featuredComparisons = Article::query()
+        $categories = \Illuminate\Support\Facades\Cache::remember('article_categories_active', 3600, fn() => ContentCategory::query()->where('is_active', true)->orderBy('sort_order')->get());
+        $featuredComparisons = \Illuminate\Support\Facades\Cache::remember('featured_comparisons', 600, fn() => Article::query()
             ->where('status', 'published')
             ->where('type', 'comparison')
-            ->latest('view_count')
+            ->latest('id')
             ->take(4)
-            ->get();
+            ->get());
 
         return view('pages.articles.index', [
             'articles' => $articles,
@@ -100,7 +100,7 @@ class ArticleController
         // Auto-heal on the fly if corrupted
         \Application\Ai\Services\LlmJsonSanitizer::cleanCorruptedArticle($article);
 
-        // Increment view count asynchronously
+        // Increment view count
         $article->increment('view_count');
 
         // Extract Headings for Table of Contents (TOC)

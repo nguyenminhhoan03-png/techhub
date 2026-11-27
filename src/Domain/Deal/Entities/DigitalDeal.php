@@ -7,6 +7,8 @@ namespace Domain\Deal\Entities;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
+use Override;
 
 /**
  * @property int $id
@@ -93,7 +95,7 @@ class DigitalDeal extends Model
 
     public function getFormattedOriginalPriceAttribute(): ?string
     {
-        if ( ! $this->original_price) {
+        if (! $this->original_price) {
             return null;
         }
 
@@ -110,7 +112,7 @@ class DigitalDeal extends Model
     public function getTelegramUrlAttribute(): string
     {
         $tele = trim((string) ($this->telegram_contact ?: 'https://t.me/hoannm'));
-        if ( ! str_starts_with($tele, 'http')) {
+        if (! str_starts_with($tele, 'http')) {
             $tele = 'https://t.me/' . ltrim($tele, '@');
         }
 
@@ -124,11 +126,27 @@ class DigitalDeal extends Model
         }
 
         foreach ($this->variants as $variant) {
-            if ( ! empty($variant['is_default'])) {
+            if (! empty($variant['is_default'])) {
                 return $variant;
             }
         }
 
         return $this->variants[0] ?? null;
+    }
+
+    public static function booted(): void
+    {
+        static::saved(function (self $deal): void {
+            $deal->forgetCache();
+        });
+        static::deleted(function (self $deal): void {
+            $deal->forgetCache();
+        });
+    }
+    protected function forgetCache(): void
+    {
+        Cache::forget('deals:categories_active');
+        Cache::forget('deals:featured_active');
+        Cache::forget("deals:detail:{$this->slug}");
     }
 }

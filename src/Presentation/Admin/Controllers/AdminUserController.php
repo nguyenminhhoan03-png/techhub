@@ -37,7 +37,7 @@ class AdminUserController extends Controller
             $query->where('status', $status);
         }
 
-        $users = $query->paginate(15)->withQueryString();
+        $users = $query->orderByDesc('id')->cursorPaginate(15)->withQueryString();
 
         return view('admin.users.index', [
             'users' => $users,

@@ -59,10 +59,11 @@ services:
             timeout: 5s
             retries: 10
 
-    # ── 4. phpMyAdmin (Optional Database UI) ────────────────────────────────────
+    # ── 4. phpMyAdmin (Optional Database UI — run with: docker compose --profile tools up -d)
     phpmyadmin:
         image: phpmyadmin:5.2-apache
         container_name: techhub_phpmyadmin
+        profiles: ["tools"]
         restart: unless-stopped
         ports:
             - "${PMA_PORT:-8081}:80"
