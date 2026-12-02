@@ -6,6 +6,7 @@ namespace Application\Crawler\Jobs;
 
 use Application\Ai\Services\GeminiContentGenerator;
 use Application\Ai\Services\LlmJsonSanitizer;
+use Application\Article\Services\ArticleCoverImageService;
 use Application\Crawler\Services\WebArticleCrawler;
 use Application\Setting\Services\SettingService;
 use Domain\Ai\Entities\AiContentJob;
@@ -34,8 +35,11 @@ class ProcessAiCrawlAndRewriteJob implements ShouldQueue
         public readonly ?int $authorId = null,
     ) {}
 
-    public function handle(WebArticleCrawler $crawler, GeminiContentGenerator $aiService): void
-    {
+    public function handle(
+        WebArticleCrawler $crawler,
+        GeminiContentGenerator $aiService,
+        ArticleCoverImageService $coverService,
+    ): void {
         $startTime = hrtime(true);
 
         /** @var AiContentJob|null $job */
@@ -66,19 +70,46 @@ class ProcessAiCrawlAndRewriteJob implements ShouldQueue
 
         $execMs = (int) round((hrtime(true) - $startTime) / 1e+6);
 
-        // 3. Cập nhật Job và tạo Article trong Transaction
-        DB::transaction(function () use ($job, $crawlResult, $generated, $execMs): void {
+        // 3. Chuẩn hóa tiêu đề, slug & đảm bảo luôn có ảnh đại diện cho cả Job preview lẫn Article lưu DB
+        DB::transaction(function () use ($job, $crawlResult, $generated, $execMs, $coverService): void {
+            $title = trim((string) $generated['title']);
+            if (empty($title) || str_starts_with($title, '```') || strtolower($title) === 'json') {
+                $title = trim((string) $crawlResult['title']) ?: 'Bài Viết Phân Tích Công Nghệ';
+            }
+
+            $contentMd = (string) $generated['content_markdown'];
+            if (str_starts_with($contentMd, '```json') || (str_starts_with($contentMd, '{') && str_contains($contentMd, '"content_markdown"'))) {
+                $sanitized = LlmJsonSanitizer::parseArticleJson($contentMd, $title);
+                $contentMd = $sanitized['content_markdown'];
+                $title = ! empty($sanitized['title']) && ! str_starts_with($sanitized['title'], '```') ? $sanitized['title'] : $title;
+            }
+
+            $slug = Str::slug($title);
+            if (empty($slug) || $slug === 'json' || str_starts_with($slug, 'json-')) {
+                $slug = Str::slug(trim((string) $crawlResult['title']) ?: 'bai-viet-cong-nghe-' . date('Ymd'));
+            }
+
+            $defaultCategory = ContentCategory::query()->first();
+            $categoryId = $defaultCategory ? $defaultCategory->id : 1;
+
+            $featuredImageUrl = $coverService->ensureFeaturedImage(
+                title: $title,
+                slug: $slug,
+                crawledUrl: $crawlResult['featured_image'],
+                categoryTag: $defaultCategory ? (string) $defaultCategory->name : 'Tin Công Nghệ',
+            );
+
             $job->update([
                 'target_topic' => $crawlResult['title'],
                 'raw_scraped_text' => $crawlResult['text_content'],
-                'generated_markdown' => $generated['content_markdown'],
+                'generated_markdown' => $contentMd,
                 'generated_metadata' => [
-                    'title' => $generated['title'],
-                    'slug' => $generated['slug'],
+                    'title' => $title,
+                    'slug' => $slug,
                     'excerpt' => $generated['excerpt'],
                     'faqs' => $generated['faqs'],
-                    'featured_image_url' => $crawlResult['featured_image'],
-                    'is_live_ai' => $generated['is_live_ai'] ?? false,
+                    'featured_image_url' => $featuredImageUrl,
+                    'is_live_ai' => $generated['is_live_ai'],
                 ],
                 'status' => 'completed',
                 'execution_time_ms' => $execMs,
@@ -88,30 +119,10 @@ class ProcessAiCrawlAndRewriteJob implements ShouldQueue
                 $autoPublish = (bool) SettingService::get('ai_auto_publish', true);
                 $status = $autoPublish ? 'published' : 'draft';
 
-                $title = trim((string) $generated['title']);
-                if (empty($title) || str_starts_with($title, '```') || strtolower($title) === 'json') {
-                    $title = trim((string) $crawlResult['title']) ?: 'Bài Viết Phân Tích Công Nghệ';
-                }
-
-                $contentMd = (string) $generated['content_markdown'];
-                if (str_starts_with($contentMd, '```json') || (str_starts_with($contentMd, '{') && str_contains($contentMd, '"content_markdown"'))) {
-                    $sanitized = LlmJsonSanitizer::parseArticleJson($contentMd, $title);
-                    $contentMd = $sanitized['content_markdown'];
-                    $title = ! empty($sanitized['title']) && ! str_starts_with($sanitized['title'], '```') ? $sanitized['title'] : $title;
-                }
-
-                $slug = Str::slug($title);
-                if (empty($slug) || $slug === 'json' || str_starts_with($slug, 'json-')) {
-                    $slug = Str::slug(trim((string) $crawlResult['title']) ?: 'bai-viet-cong-nghe-' . date('Ymd'));
-                }
-
                 $count = Article::query()->where('slug', 'like', "{$slug}%")->count();
                 if ($count > 0) {
                     $slug .= '-' . ($count + 1);
                 }
-
-                $defaultCategory = ContentCategory::query()->first();
-                $categoryId = $defaultCategory ? $defaultCategory->id : 1;
 
                 $schemaMarkup = null;
                 if (! empty($generated['faqs'])) {
@@ -138,7 +149,7 @@ class ProcessAiCrawlAndRewriteJob implements ShouldQueue
                     'excerpt' => $generated['excerpt'],
                     'content_markdown' => $contentMd,
                     'content_html' => Str::markdown($contentMd),
-                    'featured_image_url' => $crawlResult['featured_image'],
+                    'featured_image_url' => $featuredImageUrl,
                     'meta_title' => $generated['seo_title'],
                     'meta_description' => $generated['seo_description'],
                     'schema_markup' => $schemaMarkup,

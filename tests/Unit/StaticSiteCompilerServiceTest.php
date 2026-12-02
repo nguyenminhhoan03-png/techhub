@@ -97,7 +97,7 @@ class StaticSiteCompilerServiceTest extends TestCase
         $this->assertStringContainsString('<meta name="description" content="Mô tả chuẩn SEO cho Tech Brand">', $html);
         $this->assertStringContainsString('<link rel="canonical" href="https://techbrand.muabanwebsite.io.vn">', $html);
         $this->assertStringContainsString('property="og:title" content="Tech Brand - Giải Pháp Phần Mềm"', $html);
-        $this->assertStringContainsString('property="twitter:card"', $html);
+        $this->assertStringContainsString('name="twitter:card"', $html);
         $this->assertStringContainsString('application/ld+json', $html);
 
         // 3. Kiểm tra CSS Scoped & Responsive
@@ -107,5 +107,55 @@ class StaticSiteCompilerServiceTest extends TestCase
 
         // 4. Kiểm tra Watermark
         $this->assertStringContainsString('muabanwebsite.io.vn', $html);
+    }
+
+    public function test_compile_page_prioritizes_per_page_seo_custom_domain_lazy_images_and_preview_noindex(): void
+    {
+        $website = new Website();
+        $website->id = 42;
+        $website->name = 'Shop Hoa';
+        $website->subdomain = 'shophoa';
+
+        $domain = new \Domain\WebsiteBuilder\Entities\WebsiteDomain();
+        $domain->domain = 'shophoa.vn';
+        $domain->status = 'active';
+        $website->setRelation('domains', collect([$domain]));
+
+        $seo = new WebsiteSeo();
+        $seo->meta_title = 'Global Title';
+        $seo->meta_description = 'Global Desc';
+        $website->setRelation('seo', $seo);
+
+        $settings = new WebsiteSetting();
+        $settings->remove_branding = false;
+        $website->setRelation('settings', $settings);
+
+        $page = new Page();
+        $page->id = 99;
+        $page->title = 'Sản phẩm';
+        $page->slug = 'san-pham';
+        $page->is_home = false;
+        $page->meta_title = 'Hoa Tươi Cao Cấp | Shop Hoa';
+        $page->meta_description = 'Đặt hoa tươi giao nhanh trong 2 giờ tại TP.HCM.';
+
+        $astContent = [
+            'gjs_html' => '<main><h1>Bộ Sưu Tập Hoa</h1><img src="https://example.com/a.jpg"></main>',
+            'gjs_css' => 'body { font-family: "Be Vietnam Pro", sans-serif; }',
+        ];
+
+        $compiler = new StaticSiteCompilerService();
+        $liveResult = $compiler->compilePage($website, $page, $astContent, false);
+        $liveHtml = $liveResult['html'];
+
+        $this->assertStringContainsString('<title>Hoa Tươi Cao Cấp | Shop Hoa</title>', $liveHtml);
+        $this->assertStringContainsString('<meta name="description" content="Đặt hoa tươi giao nhanh trong 2 giờ tại TP.HCM.">', $liveHtml);
+        $this->assertStringContainsString('<link rel="canonical" href="https://shophoa.vn/san-pham">', $liveHtml);
+        $this->assertStringContainsString('<meta name="robots" content="index, follow">', $liveHtml);
+        $this->assertStringContainsString('loading="lazy"', $liveHtml);
+        $this->assertStringContainsString('decoding="async"', $liveHtml);
+        $this->assertStringContainsString('Be+Vietnam+Pro', $liveHtml);
+
+        $previewResult = $compiler->compilePage($website, $page, $astContent, true);
+        $this->assertStringContainsString('<meta name="robots" content="noindex, nofollow">', $previewResult['html']);
     }
 }

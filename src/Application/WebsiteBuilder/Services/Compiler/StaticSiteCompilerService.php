@@ -7,6 +7,8 @@ namespace Application\WebsiteBuilder\Services\Compiler;
 use DateTimeInterface;
 use Domain\WebsiteBuilder\Entities\Page;
 use Domain\WebsiteBuilder\Entities\Website;
+use Domain\WebsiteBuilder\Entities\WebsiteDomain;
+use Illuminate\Database\Eloquent\Model;
 
 class StaticSiteCompilerService
 {
@@ -15,18 +17,19 @@ class StaticSiteCompilerService
      *
      * @param Website $website
      * @param Page $page
-     * @param array $astContent
+     * @param array<string, mixed> $astContent
+     * @param bool $isPreview
      * @return array{html: string, css: string}
      */
-    public function compilePage(Website $website, Page $page, array $astContent): array
+    public function compilePage(Website $website, Page $page, array $astContent, bool $isPreview = false): array
     {
         $components = $astContent['components'] ?? [];
 
         // 1. Kiểm tra nếu là dữ liệu biên dịch trực tiếp từ GrapesJS
-        if (!empty($astContent['gjs_html'])) {
-            $bodyHtml = $astContent['gjs_html'];
-            $compiledCss = $astContent['gjs_css'] ?? '';
-            $customCss = $website->settings?->custom_css ?? '';
+        if (! empty($astContent['gjs_html'])) {
+            $bodyHtml = $this->optimizeImagesHtml((string) $astContent['gjs_html']);
+            $compiledCss = (string) ($astContent['gjs_css'] ?? '');
+            $customCss = (string) ($website->settings->custom_css ?? '');
             $finalCss = $this->minifyCss($compiledCss . "\n" . $customCss);
         } else {
             // 2. Biên dịch cây AST ra Semantic HTML và thu thập style rules
@@ -36,16 +39,22 @@ class StaticSiteCompilerService
                 'mobile' => [],
             ];
 
-            $bodyHtml = $this->renderComponents($components, $cssRules);
+            $bodyHtml = $this->renderComponents((array) $components, $cssRules);
 
             // Biên dịch và nén CSS
             $compiledCss = $this->generateCss($cssRules);
-            $customCss = $website->settings?->custom_css ?? '';
+            $customCss = (string) ($website->settings->custom_css ?? '');
             $finalCss = $this->minifyCss($compiledCss . "\n" . $customCss);
         }
 
-        // 3. Xây dựng SEO Meta Tags, OpenGraph và Schema Markup
-        $headSeoHtml = $this->generateHeadSeo($website, $page);
+        // Gắn endpoint nhận Lead thật cho Contact Form trong các trang xuất bản
+        $leadEndpoint = $isPreview
+            ? "/api/sites/{$website->id}/leads"
+            : "https://muabanwebsite.io.vn/api/sites/{$website->id}/leads";
+        $bodyHtml = str_replace('{{SITE_LEAD_ENDPOINT}}', $leadEndpoint, $bodyHtml);
+
+        // 3. Xây dựng SEO Meta Tags, OpenGraph, Schema Markup và Google Fonts nếu cần
+        $headSeoHtml = $this->generateHeadSeo($website, $page, $isPreview, $finalCss);
 
         // 4. Lắp ráp HTML5 hoàn chỉnh
         $html = <<<HTML
@@ -79,13 +88,16 @@ HTML;
      */
     public function generateSitemapXml(Website $website): string
     {
-        $domain = "https://{$website->subdomain}.muabanwebsite.io.vn";
+        $domain = $this->resolveBaseDomain($website);
         $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
         $xml .= "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
 
         foreach ($website->pages as $p) {
+            if ((bool) $p->noindex) {
+                continue;
+            }
             $loc = $domain . ($p->is_home ? '' : "/{$p->slug}");
-            $lastmod = $p->updated_at instanceof DateTimeInterface
+            $lastmod = null !== $p->getAttribute('updated_at')
                 ? $p->updated_at->format(DateTimeInterface::ATOM)
                 : date(DateTimeInterface::ATOM);
             $priority = $p->is_home ? '1.0' : '0.8';
@@ -107,13 +119,44 @@ HTML;
      */
     public function generateRobotsTxt(Website $website): string
     {
-        $sitemapUrl = "https://{$website->subdomain}.muabanwebsite.io.vn/sitemap.xml";
+        $domain = $this->resolveBaseDomain($website);
+        $sitemapUrl = "{$domain}/sitemap.xml";
         return <<<ROBOTS
 User-agent: *
 Allow: /
 
 Sitemap: {$sitemapUrl}
 ROBOTS;
+    }
+
+    private function resolveBaseDomain(Website $website): string
+    {
+        if ($website->relationLoaded('domains')) {
+            /** @var WebsiteDomain|null $activeDomain */
+            $activeDomain = $website->domains->first(static fn (Model $d): bool => (string) ($d->getAttribute('status')->value ?? $d->getAttribute('status')) === 'active');
+            if ($activeDomain && ! empty($activeDomain->domain)) {
+                return 'https://' . ltrim((string) $activeDomain->domain, '/');
+            }
+        }
+
+        return "https://{$website->subdomain}.muabanwebsite.io.vn";
+    }
+
+    private function optimizeImagesHtml(string $html): string
+    {
+        return (string) preg_replace_callback('/<img\b([^>]*)>/i', function (array $matches): string {
+            $attrs = $matches[1];
+            if (! preg_match('/\bloading\s*=/i', $attrs)) {
+                $attrs .= ' loading="lazy"';
+            }
+            if (! preg_match('/\bdecoding\s*=/i', $attrs)) {
+                $attrs .= ' decoding="async"';
+            }
+            if (! preg_match('/\balt\s*=/i', $attrs)) {
+                $attrs .= ' alt=""';
+            }
+            return '<img' . $attrs . '>';
+        }, $html);
     }
 
     /**
@@ -124,7 +167,7 @@ ROBOTS;
         $html = '';
 
         foreach ($components as $node) {
-            $html .= $this->renderNode($node, $cssRules);
+            $html .= $this->renderNode((array) $node, $cssRules);
         }
 
         return $html;
@@ -142,13 +185,13 @@ ROBOTS;
         $children = (array) ($node['children'] ?? []);
 
         // Trích xuất styles cho responsive breakpoints
-        if ( ! empty($styles['desktop'])) {
+        if (! empty($styles['desktop'])) {
             $cssRules['desktop'][$id] = $styles['desktop'];
         }
-        if ( ! empty($styles['tablet'])) {
+        if (! empty($styles['tablet'])) {
             $cssRules['tablet'][$id] = $styles['tablet'];
         }
-        if ( ! empty($styles['mobile'])) {
+        if (! empty($styles['mobile'])) {
             $cssRules['mobile'][$id] = $styles['mobile'];
         }
 
@@ -193,7 +236,6 @@ ROBOTS;
     private function renderText(string $id, array $props): string
     {
         $content = (string) ($props['content'] ?? '');
-        // Sanitize inline html text cho p
         $cleanContent = strip_tags($content, '<b><strong><i><em><u><a><span><br>');
         return "<div id=\"{$id}\" class=\"builder-text\">{$cleanContent}</div>";
     }
@@ -205,7 +247,6 @@ ROBOTS;
         $width = ! empty($props['width']) ? ' width="' . (int) $props['width'] . '"' : '';
         $height = ! empty($props['height']) ? ' height="' . (int) $props['height'] . '"' : '';
 
-        // Tối ưu SEO & Performance: Bắt buộc loading="lazy" và decoding="async"
         return "<img id=\"{$id}\" src=\"{$src}\" alt=\"{$alt}\"{$width}{$height} loading=\"lazy\" decoding=\"async\" class=\"builder-img\" />";
     }
 
@@ -231,7 +272,6 @@ ROBOTS;
      */
     private function generateCss(array $cssRules): string
     {
-        // Reset cơ bản để đảm bảo responsive chuẩn
         $css = "*, *::before, *::after { box-sizing: border-box; }\n";
         $css .= "body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif; }\n";
         $css .= ".builder-container { width: 100%; max-width: 1200px; margin-left: auto; margin-right: auto; padding-left: 15px; padding-right: 15px; }\n";
@@ -239,25 +279,22 @@ ROBOTS;
         $css .= ".builder-img { max-width: 100%; height: auto; display: block; }\n";
         $css .= ".builder-btn { display: inline-block; text-decoration: none; cursor: pointer; text-align: center; }\n";
 
-        // Desktop styles (mặc định)
         foreach ($cssRules['desktop'] as $id => $rules) {
-            $css .= "#{$id} { " . $this->toCssProperties($rules) . " }\n";
+            $css .= "#{$id} { " . $this->toCssProperties((array) $rules) . " }\n";
         }
 
-        // Tablet styles (@media max-width: 1023px)
-        if ( ! empty($cssRules['tablet'])) {
+        if (! empty($cssRules['tablet'])) {
             $css .= "@media (max-width: 1023px) {\n";
             foreach ($cssRules['tablet'] as $id => $rules) {
-                $css .= "  #{$id} { " . $this->toCssProperties($rules) . " }\n";
+                $css .= "  #{$id} { " . $this->toCssProperties((array) $rules) . " }\n";
             }
             $css .= "}\n";
         }
 
-        // Mobile styles (@media max-width: 767px)
-        if ( ! empty($cssRules['mobile'])) {
+        if (! empty($cssRules['mobile'])) {
             $css .= "@media (max-width: 767px) {\n";
             foreach ($cssRules['mobile'] as $id => $rules) {
-                $css .= "  #{$id} { " . $this->toCssProperties($rules) . " }\n";
+                $css .= "  #{$id} { " . $this->toCssProperties((array) $rules) . " }\n";
             }
             $css .= "}\n";
         }
@@ -288,28 +325,60 @@ ROBOTS;
     /**
      * Sinh thẻ Head chuẩn SEO: Title, Meta Description, OpenGraph, Canonical và Schema.org JSON-LD.
      */
-    private function generateHeadSeo(Website $website, Page $page): string
+    private function generateHeadSeo(Website $website, Page $page, bool $isPreview, string $finalCss): string
     {
         $seo = $website->seo;
-        $pageTitle = htmlspecialchars($page->title);
-        $siteName = htmlspecialchars($website->name);
-        $metaTitle = htmlspecialchars($seo?->meta_title ?: "{$pageTitle} - {$siteName}");
-        $metaDesc = htmlspecialchars($seo?->meta_description ?: "Trang web {$siteName} được tạo chuyên nghiệp bằng muabanwebsite.io.vn");
-        $metaKeywords = htmlspecialchars((string) ($seo?->meta_keywords ?? ''));
-        $canonicalUrl = "https://{$website->subdomain}.muabanwebsite.io.vn" . ($page->is_home ? '' : "/{$page->slug}");
-        $ogImage = htmlspecialchars($seo?->og_image_url ?: 'https://muabanwebsite.io.vn/images/default-og.jpg');
-        $favicon = $website->settings?->favicon_url ? "<link rel=\"icon\" href=\"" . htmlspecialchars($website->settings->favicon_url) . "\">" : '';
+        $pageTitle = htmlspecialchars((string) $page->title);
+        $siteName = htmlspecialchars((string) $website->name);
+
+        $rawTitle = ! empty($page->meta_title)
+            ? (string) $page->meta_title
+            : ($page->is_home
+                ? (string) ($seo?->meta_title ?: "{$page->title} - {$website->name}")
+                : "{$page->title} - {$website->name}");
+
+        $rawDesc = ! empty($page->meta_description)
+            ? (string) $page->meta_description
+            : (string) ($seo?->meta_description ?: "Trang {$page->title} thuộc {$website->name} được xây dựng tại muabanwebsite.io.vn");
+
+        $metaTitle = htmlspecialchars($rawTitle);
+        $metaDesc = htmlspecialchars($rawDesc);
+        $metaKeywords = htmlspecialchars((string) ($seo->meta_keywords ?? ''));
+
+        $baseDomain = $this->resolveBaseDomain($website);
+        $canonicalUrl = $baseDomain . ($page->is_home ? '' : "/{$page->slug}");
+
+        $rawOgImage = ! empty($page->og_image_url)
+            ? (string) $page->og_image_url
+            : (string) ($seo?->og_image_url ?: 'https://muabanwebsite.io.vn/images/techhub-og.png');
+        $ogImage = htmlspecialchars($rawOgImage);
+
+        $favicon = $website->settings?->favicon_url
+            ? '<link rel="icon" href="' . htmlspecialchars((string) $website->settings->favicon_url) . '">'
+            : '';
+
+        $robotsContent = ($isPreview || (bool) $page->noindex) ? 'noindex, nofollow' : 'index, follow';
+
+        $fontsNeeded = [];
+        foreach (['Plus Jakarta Sans', 'Be Vietnam Pro', 'Playfair Display', 'Space Grotesk'] as $fontName) {
+            if (str_contains($finalCss, $fontName)) {
+                $fontsNeeded[] = 'family=' . str_replace(' ', '+', $fontName) . ':wght@400;600;700;800';
+            }
+        }
+        $googleFontsLink = ! empty($fontsNeeded)
+            ? '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?' . implode('&', $fontsNeeded) . '&display=swap" rel="stylesheet">'
+            : '';
 
         // Structured Data (JSON-LD)
         $schemaData = [
             '@context' => 'https://schema.org',
             '@type' => 'WebPage',
-            'name' => $metaTitle,
-            'description' => $metaDesc,
+            'name' => $rawTitle,
+            'description' => $rawDesc,
             'url' => $canonicalUrl,
             'publisher' => [
                 '@type' => 'Organization',
-                'name' => $siteName,
+                'name' => (string) $website->name,
             ],
         ];
         $schemaJson = json_encode($schemaData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -318,8 +387,10 @@ ROBOTS;
     <title>{$metaTitle}</title>
     <meta name="description" content="{$metaDesc}">
     <meta name="keywords" content="{$metaKeywords}">
+    <meta name="robots" content="{$robotsContent}">
     <link rel="canonical" href="{$canonicalUrl}">
     {$favicon}
+    {$googleFontsLink}
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
@@ -330,11 +401,11 @@ ROBOTS;
     <meta property="og:site_name" content="{$siteName}">
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="{$canonicalUrl}">
-    <meta property="twitter:title" content="{$metaTitle}">
-    <meta property="twitter:description" content="{$metaDesc}">
-    <meta property="twitter:image" content="{$ogImage}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="{$canonicalUrl}">
+    <meta name="twitter:title" content="{$metaTitle}">
+    <meta name="twitter:description" content="{$metaDesc}">
+    <meta name="twitter:image" content="{$ogImage}">
 
     <!-- Schema.org JSON-LD -->
     <script type="application/ld+json">

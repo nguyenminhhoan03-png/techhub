@@ -1,0 +1,217 @@
+<?php
+
+declare(strict_types=1);
+
+use Database\Seeders\AdminAndSettingsSeeder;
+use Database\Seeders\ShowcaseProductSeeder;
+use Domain\Showcase\Entities\ProductInquiry;
+use Domain\Showcase\Entities\ShowcaseProduct;
+use Domain\User\Entities\User;
+
+beforeEach(function (): void {
+    $this->seed(AdminAndSettingsSeeder::class);
+    $this->seed(ShowcaseProductSeeder::class);
+});
+
+it('disables adsterra social bar script by default on public pages', function (): void {
+    $response = $this->get('/');
+
+    $response->assertStatus(200)
+        ->assertDontSee('profitableratecpmnetwork.com')
+        ->assertSee('Vận hành bởi Independent Developer');
+});
+
+it('renders all legal and transparency pages cleanly', function (): void {
+    $this->get('/about')
+        ->assertStatus(200)
+        ->assertSee('Independent Developer');
+
+    $this->get('/terms')
+        ->assertStatus(200)
+        ->assertSee('Website Builder');
+
+    $this->get('/privacy')
+        ->assertStatus(200)
+        ->assertSee('Chính Sách Bảo Mật Dữ Liệu Cá Nhân');
+
+    $this->get('/warranty')
+        ->assertStatus(200)
+        ->assertSee('Phạm Vi Bảo Hành Kỹ Thuật');
+});
+
+it('renders public showcase products index and supports type filter', function (): void {
+    $this->get('/products')
+        ->assertStatus(200)
+        ->assertSee('Thiết Kế Website Bán Hàng')
+        ->assertSee('ToolFB Studio')
+        ->assertSee('VideoFlow Studio');
+
+    $this->get('/products?type=desktop_tool')
+        ->assertStatus(200)
+        ->assertSee('ToolFB Studio')
+        ->assertSee('VideoFlow Studio')
+        ->assertDontSee('Thiết Kế Website Bán Hàng');
+});
+
+it('renders toolfb and videoflow detail pages with safe compliance notices and no prohibited claims', function (): void {
+    $this->get('/products/toolfb-studio-quan-ly-noi-dung-affiliate-da-kenh')
+        ->assertStatus(200)
+        ->assertSee('ToolFB Studio')
+        ->assertSee('Shopee Affiliate Open API')
+        ->assertSee('Lưu Ý Phạm Vi Sử Dụng Hợp Pháp')
+        ->assertSee('Gửi Yêu Cầu Tư Vấn')
+        ->assertSee('application/ld+json')
+        ->assertSee('BreadcrumbList')
+        ->assertDontSee('Bảo vệ bởi Escrow')
+        ->assertDontSee('vượt captcha')
+        ->assertDontSee('nuôi nick clone');
+
+    $this->get('/products/videoflow-studio-ai-vietsub-thuyet-minh-dang-video')
+        ->assertStatus(200)
+        ->assertSee('VideoFlow Studio')
+        ->assertSee('Whisper AI')
+        ->assertSee('Lưu Ý Phạm Vi Sử Dụng Hợp Pháp')
+        ->assertSee('BreadcrumbList')
+        ->assertDontSee('reup Douyin')
+        ->assertDontSee('lách bản quyền');
+});
+
+it('stores consultation inquiry from product detail page and ignores honeypot spam', function (): void {
+    $product = ShowcaseProduct::where('slug', 'toolfb-studio-quan-ly-noi-dung-affiliate-da-kenh')->firstOrFail();
+
+    $response = $this->post('/products/inquiries', [
+        'showcase_product_id' => $product->id,
+        'selected_package'    => 'Gói Cá Nhân (1 Máy + Hướng Dẫn Sử Dụng)',
+        'customer_name'       => 'Nguyễn Văn A',
+        'contact_channel'     => 'zalo',
+        'contact_value'       => '0901234567',
+        'budget_range'        => '500k - 1tr',
+        'message'             => 'Mình muốn tư vấn cài đặt ToolFB Studio cho fanpage bán đồ gia dụng.',
+    ]);
+
+    $response->assertRedirect();
+    $this->assertDatabaseHas('product_inquiries', [
+        'showcase_product_id' => $product->id,
+        'customer_name'       => 'Nguyễn Văn A',
+        'contact_channel'     => 'zalo',
+        'status'              => 'new',
+    ]);
+
+    // Honeypot submission should not create a record
+    $this->post('/products/inquiries', [
+        'showcase_product_id' => $product->id,
+        'customer_name'       => 'Spam Bot',
+        'contact_channel'     => 'email',
+        'contact_value'       => 'bot@spam.test',
+        'message'             => 'Automated spam message content here.',
+        'website_url_hp'      => 'http://spam.example.com',
+    ])->assertRedirect();
+
+    $this->assertDatabaseMissing('product_inquiries', [
+        'customer_name' => 'Spam Bot',
+    ]);
+});
+
+it('allows admin to create, toggle, update showcase products and manage inquiries', function (): void {
+    /** @var User $admin */
+    $admin = User::where('role', 'admin')->firstOrFail();
+
+    $this->actingAs($admin)->get('/admin/products')
+        ->assertStatus(200)
+        ->assertSee('ToolFB Studio');
+
+    $createResponse = $this->actingAs($admin)->post('/admin/products', [
+        'name'             => 'Landing Page Bất Động Sản',
+        'product_type'     => 'website_template',
+        'category'         => 'Website',
+        'price_from'       => 1200000,
+        'tech_stack_raw'   => 'Laravel, Tailwind',
+        'features_raw'     => "Tốc độ nhanh\nChuẩn SEO",
+        'summary'          => 'Mẫu landing page giới thiệu dự án.',
+        'is_active'        => 1,
+        'is_featured'      => 0,
+        'packages'         => [
+            ['name' => 'Source Code', 'price' => 1200000, 'description' => 'Full source'],
+        ],
+    ]);
+
+    $createResponse->assertRedirect('/admin/products');
+    $created = ShowcaseProduct::where('slug', 'landing-page-bat-dong-san')->firstOrFail();
+
+    $this->actingAs($admin)->post("/admin/products/{$created->id}/toggle")->assertRedirect();
+    expect($created->fresh()->is_active)->toBeFalse();
+
+    $inquiry = ProductInquiry::create([
+        'showcase_product_id' => $created->id,
+        'product_name'        => $created->name,
+        'customer_name'       => 'Trần Thị B',
+        'contact_channel'     => 'telegram',
+        'contact_value'       => '@tranb',
+        'message'             => 'Cần tư vấn triển khai website mẫu này.',
+        'status'              => 'new',
+    ]);
+
+    $this->actingAs($admin)->get('/admin/inquiries')
+        ->assertStatus(200)
+        ->assertSee('Trần Thị B');
+
+    $this->actingAs($admin)->put("/admin/inquiries/{$inquiry->id}", [
+        'status'     => 'contacted',
+        'admin_note' => 'Đã nhắn qua Telegram',
+    ])->assertRedirect();
+
+    $this->assertDatabaseHas('product_inquiries', [
+        'id'         => $inquiry->id,
+        'status'     => 'contacted',
+        'admin_note' => 'Đã nhắn qua Telegram',
+    ]);
+});
+
+it('renders custom services page cleanly with legal mentoring framing and seeded items', function (): void {
+    $this->get('/services')
+        ->assertStatus(200)
+        ->assertSee('Nhận Thiết Kế Website, Lập Trình Tool')
+        ->assertSee('Tư Vấn Kỹ Thuật')
+        ->assertSee('Dự Án Mẫu Đồ Án CNTT')
+        ->assertSee('Phạm Vi Nhận Dự Án')
+        ->assertSee('application/ld+json')
+        ->assertSee('BreadcrumbList')
+        ->assertSee('Nhận Thiết Kế Website, Web App & Lập Trình Tool Theo Yêu Cầu')
+        ->assertSee('Tư Vấn Kỹ Thuật, Fix Bug & Xây Dựng Dự Án Mẫu Đồ Án CNTT')
+        ->assertDontSee('nộp thay')
+        ->assertDontSee('làm giả con dấu');
+});
+
+it('filters custom_service products on showcase index and accepts inquiries from /services', function (): void {
+    $this->get('/products?type=custom_service')
+        ->assertStatus(200)
+        ->assertSee('Nhận Thiết Kế Website, Web App & Lập Trình Tool Theo Yêu Cầu')
+        ->assertSee('Tư Vấn Kỹ Thuật, Fix Bug & Xây Dựng Dự Án Mẫu Đồ Án CNTT');
+
+    $response = $this->from('/services')->post('/products/inquiries', [
+        'showcase_product_id' => null,
+        'product_name'        => 'Tư Vấn Kỹ Thuật & Dự Án Mẫu Đồ Án CNTT (1-1)',
+        'selected_package'    => 'Gói Xây Dựng Dự Án Mẫu / Prototype Tham Khảo + Giải Thích Code 1-1',
+        'customer_name'       => 'Lê Hoàng C',
+        'contact_channel'     => 'zalo',
+        'contact_value'       => '0912345678',
+        'budget_range'        => '1 - 2 triệu',
+        'message'             => 'Cần tư vấn thiết kế CSDL Laravel và hướng dẫn 1-1 đồ án website bán sách.',
+    ]);
+
+    $response->assertRedirect('/services')
+        ->assertSessionHas('inquiry_success');
+
+    $this->assertDatabaseHas('product_inquiries', [
+        'showcase_product_id' => null,
+        'product_name'        => 'Tư Vấn Kỹ Thuật & Dự Án Mẫu Đồ Án CNTT (1-1)',
+        'customer_name'       => 'Lê Hoàng C',
+        'status'              => 'new',
+    ]);
+});
+
+it('includes /services in dynamic sitemap.xml', function (): void {
+    $this->get('/sitemap.xml')
+        ->assertStatus(200)
+        ->assertSee('/services');
+});

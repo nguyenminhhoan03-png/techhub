@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Application\WebsiteBuilder\Actions;
 
+use Application\WebsiteBuilder\Services\Templates\IndustryTemplateProvider;
 use Domain\WebsiteBuilder\Entities\Page;
 use Domain\WebsiteBuilder\Entities\Website;
+use Domain\WebsiteBuilder\Entities\WebsiteDomain;
 use Domain\WebsiteBuilder\Entities\WebsiteSeo;
 use Domain\WebsiteBuilder\Entities\WebsiteSetting;
+use Domain\WebsiteBuilder\Enums\DomainStatus;
 use Domain\WebsiteBuilder\Enums\PageStatus;
 use Domain\WebsiteBuilder\Enums\WebsiteStatus;
 use Illuminate\Support\Facades\DB;
@@ -18,10 +21,18 @@ class CreateWebsiteAction
     /**
      * Khởi tạo một website mới kèm trang chủ và cấu hình mặc định.
      */
-    public function execute(int $userId, string $name, ?string $subdomain = null): Website
-    {
-        return DB::transaction(function () use ($userId, $name, $subdomain): Website {
-            $cleanSubdomain = $this->sanitizeSubdomain($subdomain ?: Str::slug($name));
+    public function execute(
+        int $userId,
+        string $name,
+        ?string $subdomain = null,
+        ?string $templateKey = null,
+        ?string $customDomain = null,
+    ): Website {
+        return DB::transaction(function () use ($userId, $name, $subdomain, $templateKey, $customDomain): Website {
+            $fallbackSlug = $customDomain
+                ? (explode('.', $customDomain)[0] ?: Str::slug($name))
+                : Str::slug($name);
+            $cleanSubdomain = $this->sanitizeSubdomain($subdomain ?: $fallbackSlug);
 
             // Đảm bảo subdomain là duy nhất
             $uniqueSubdomain = $this->ensureUniqueSubdomain($cleanSubdomain);
@@ -48,20 +59,37 @@ class CreateWebsiteAction
                 'sitemap_enabled' => true,
             ]);
 
-            // 4. Tạo Default Home Page với Template AST mở đầu
-            $defaultAst = $this->getDefaultTemplateAst($name);
+            // 4. Tạo Default Home Page với Template theo ngành nghề hoặc AST mặc định
+            $industryDraft = $templateKey ? IndustryTemplateProvider::build($templateKey, $name) : null;
+            $defaultContent = $industryDraft ?? $this->getDefaultTemplateAst($name);
 
             Page::create([
                 'website_id' => $website->id,
                 'title' => 'Trang chủ',
                 'slug' => 'home',
                 'is_home' => true,
-                'draft_content' => $defaultAst,
+                'meta_title' => "{$name} - Trang Chủ Chính Thức",
+                'meta_description' => "Khám phá thông tin, dịch vụ và ưu đãi mới nhất tại {$name}.",
+                'draft_content' => $defaultContent,
                 'version_number' => 1,
                 'status' => PageStatus::DRAFT,
             ]);
 
-            return $website->load(['pages', 'settings', 'seo']);
+            if (! empty($customDomain)) {
+                WebsiteDomain::create([
+                    'website_id'         => $website->id,
+                    'domain'             => mb_strtolower(trim($customDomain)),
+                    'verification_token' => 'techhub-verify-' . bin2hex(random_bytes(8)),
+                    'status'             => DomainStatus::PENDING_DNS,
+                    'ssl_status'         => 'pending',
+                    'dns_records'        => [
+                        ['type' => 'A', 'host' => '@', 'value' => '103.77.242.146'],
+                        ['type' => 'CNAME', 'host' => 'www', 'value' => 'muabanwebsite.io.vn'],
+                    ],
+                ]);
+            }
+
+            return $website->load(['pages', 'settings', 'seo', 'domains']);
         });
     }
 

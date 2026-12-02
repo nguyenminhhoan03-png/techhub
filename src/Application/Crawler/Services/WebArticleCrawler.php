@@ -100,10 +100,7 @@ class WebArticleCrawler
             }
 
             // Extract Featured Image
-            $featuredImage = null;
-            if (preg_match('/<meta[^>]*property=["\']og:image["\'][^>]*content=["\']([^"\']+)["\']/i', $html, $m)) {
-                $featuredImage = $m[1];
-            }
+            $featuredImage = $this->extractFeaturedImage($html, $url);
 
             // Clean HTML to extract pure readable text
             $cleanHtml = preg_replace('/<(script|style|nav|header|footer|aside|svg|noscript|iframe)[^>]*>.*?<\/\1>/is', '', $html);
@@ -145,5 +142,141 @@ class WebArticleCrawler
                 'error' => $e->getMessage(),
             ];
         }
+    }
+
+    /**
+     * Trích xuất ảnh đại diện đa tầng (OG/Twitter meta bất kể thứ tự thuộc tính, link image_src, JSON-LD, <img> trong <article>/<main>).
+     */
+    public function extractFeaturedImage(string $html, string $baseUrl): ?string
+    {
+        $candidates = [];
+
+        // 1. <meta property="og:image..." content="..."> & đảo ngược <meta content="..." property="og:image...">
+        $metaPatterns = [
+            '/<meta\b[^>]*\b(?:property|name)=["\'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["\'][^>]*\bcontent=["\']([^"\']+)["\']/i',
+            '/<meta\b[^>]*\bcontent=["\']([^"\']+)["\'][^>]*\b(?:property|name)=["\'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["\']/i',
+            '/<link\b[^>]*\brel=["\']image_src["\'][^>]*\bhref=["\']([^"\']+)["\']/i',
+            '/<link\b[^>]*\bhref=["\']([^"\']+)["\'][^>]*\brel=["\']image_src["\']/i',
+        ];
+
+        foreach ($metaPatterns as $pattern) {
+            if (preg_match_all($pattern, $html, $matches)) {
+                foreach ($matches[1] as $raw) {
+                    $candidates[] = $raw;
+                }
+            }
+        }
+
+        // 2. JSON-LD <script type="application/ld+json">
+        if (preg_match_all('/<script[^>]*type=["\']application\/ld\+json["\'][^>]*>(.*?)<\/script>/is', $html, $ldMatches)) {
+            foreach ($ldMatches[1] as $jsonRaw) {
+                $decoded = json_decode(trim($jsonRaw), true);
+                if (! is_array($decoded)) {
+                    continue;
+                }
+                $img = $this->findImageInJsonLd($decoded);
+                if (null !== $img) {
+                    $candidates[] = $img;
+                }
+            }
+        }
+
+        // 3. Fallback: Ảnh đầu tiên nằm bên trong <article> hoặc <main> (tránh nav/header/footer)
+        $cleanBody = preg_replace('/<(script|style|nav|header|footer|aside|svg|noscript)[^>]*>.*?<\/\1>/is', '', $html) ?? $html;
+        if (preg_match('/<article\b[^>]*>(.*?)<\/article>/is', $cleanBody, $m)) {
+            $cleanBody = $m[1];
+        } elseif (preg_match('/<main\b[^>]*>(.*?)<\/main>/is', $cleanBody, $m)) {
+            $cleanBody = $m[1];
+        }
+
+        if (preg_match_all('/<img\b[^>]*\b(?:src|data-src|data-lazy-src)=["\']([^"\']+)["\']/i', $cleanBody, $imgMatches)) {
+            foreach ($imgMatches[1] as $raw) {
+                $candidates[] = $raw;
+            }
+        }
+
+        foreach ($candidates as $rawCandidate) {
+            $normalized = $this->normalizeImageUrl(html_entity_decode(trim($rawCandidate), ENT_QUOTES, 'UTF-8'), $baseUrl);
+            if (null !== $normalized && $this->isCleanFeaturedImage($normalized)) {
+                return $normalized;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param array<mixed> $data
+     */
+    private function findImageInJsonLd(array $data): ?string
+    {
+        if (isset($data['image'])) {
+            $img = $data['image'];
+            if (is_string($img)) {
+                return $img;
+            }
+            if (is_array($img)) {
+                if (isset($img['url']) && is_string($img['url'])) {
+                    return $img['url'];
+                }
+                if (isset($img[0]) && is_string($img[0])) {
+                    return $img[0];
+                }
+                if (isset($img[0]['url']) && is_string($img[0]['url'])) {
+                    return $img[0]['url'];
+                }
+            }
+        }
+
+        if (isset($data['@graph']) && is_array($data['@graph'])) {
+            foreach ($data['@graph'] as $node) {
+                if (is_array($node)) {
+                    $found = $this->findImageInJsonLd($node);
+                    if (null !== $found) {
+                        return $found;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function normalizeImageUrl(string $rawUrl, string $baseUrl): ?string
+    {
+        if ('' === $rawUrl || str_starts_with(strtolower($rawUrl), 'data:')) {
+            return null;
+        }
+        if (str_starts_with($rawUrl, 'http://') || str_starts_with($rawUrl, 'https://')) {
+            return $rawUrl;
+        }
+
+        $parsed = parse_url($baseUrl);
+        $scheme = $parsed['scheme'] ?? 'https';
+        $host = $parsed['host'] ?? '';
+        if ('' === $host) {
+            return null;
+        }
+
+        if (str_starts_with($rawUrl, '//')) {
+            return "{$scheme}:{$rawUrl}";
+        }
+        if (str_starts_with($rawUrl, '/')) {
+            return "{$scheme}://{$host}{$rawUrl}";
+        }
+
+        return "{$scheme}://{$host}/" . ltrim($rawUrl, './');
+    }
+
+    private function isCleanFeaturedImage(string $url): bool
+    {
+        $lower = strtolower($url);
+        foreach (['global-nav', 'logo', 'icon', 'avatar', 'sprite', 'pixel', 'tracking', 'blank', '1x1', '.svg', '.ico'] as $junk) {
+            if (str_contains($lower, $junk)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

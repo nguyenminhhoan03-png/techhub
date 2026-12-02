@@ -133,11 +133,18 @@ class ToolWebController extends Controller
         // 2. Hub Indexes
         $hubs = [
             ['path' => '/tools', 'priority' => '0.9', 'freq' => 'daily'],
-            ['path' => '/deals', 'priority' => '0.9', 'freq' => 'daily'],
+            ['path' => '/website-builder', 'priority' => '0.9', 'freq' => 'weekly'],
+            ['path' => '/products', 'priority' => '0.9', 'freq' => 'daily'],
+            ['path' => '/services', 'priority' => '0.9', 'freq' => 'weekly'],
+            ['path' => '/deals', 'priority' => '0.8', 'freq' => 'daily'],
             ['path' => '/articles', 'priority' => '0.9', 'freq' => 'daily'],
             ['path' => '/games', 'priority' => '0.9', 'freq' => 'daily'],
             ['path' => '/compare', 'priority' => '0.8', 'freq' => 'weekly'],
             ['path' => '/reviews', 'priority' => '0.8', 'freq' => 'weekly'],
+            ['path' => '/about', 'priority' => '0.6', 'freq' => 'monthly'],
+            ['path' => '/terms', 'priority' => '0.5', 'freq' => 'monthly'],
+            ['path' => '/privacy', 'priority' => '0.5', 'freq' => 'monthly'],
+            ['path' => '/warranty', 'priority' => '0.6', 'freq' => 'monthly'],
         ];
 
         foreach ($hubs as $hub) {
@@ -228,6 +235,20 @@ class ToolWebController extends Controller
             $xml .= "    <loc>{$dealUrl}</loc>\n";
             $xml .= "    <lastmod>{$lastmod}</lastmod>\n";
             $xml .= "    <changefreq>daily</changefreq>\n";
+            $xml .= "    <priority>0.9</priority>\n";
+            $xml .= "  </url>\n";
+        }
+
+        // 7. Website & Tool Showcase Products
+        $showcaseProducts = \Domain\Showcase\Entities\ShowcaseProduct::query()->where('is_active', true)->orderByDesc('updated_at')->get();
+        foreach ($showcaseProducts as $product) {
+            $productUrl = "{$baseUrl}/products/{$product->slug}";
+            $lastmod = $product->updated_at ? $product->updated_at->toAtomString() : $nowIso;
+
+            $xml .= "  <url>\n";
+            $xml .= "    <loc>{$productUrl}</loc>\n";
+            $xml .= "    <lastmod>{$lastmod}</lastmod>\n";
+            $xml .= "    <changefreq>weekly</changefreq>\n";
             $xml .= "    <priority>0.9</priority>\n";
             $xml .= "  </url>\n";
         }

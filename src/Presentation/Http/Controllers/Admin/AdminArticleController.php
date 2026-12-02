@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Presentation\Http\Controllers\Admin;
 
+use Application\Article\Services\ArticleCoverImageService;
 use Domain\Article\Entities\Article;
 use Domain\Article\Entities\ContentCategory;
 use Domain\Article\Enums\ArticleType;
@@ -50,7 +51,7 @@ class AdminArticleController
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, ArticleCoverImageService $coverService): RedirectResponse
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
@@ -58,7 +59,7 @@ class AdminArticleController
             'category_id' => ['required', 'exists:content_categories,id'],
             'excerpt' => ['required', 'string', 'max:500'],
             'content_markdown' => ['required', 'string'],
-            'featured_image_url' => ['nullable', 'url', 'max:500'],
+            'featured_image_url' => ['nullable', 'string', 'max:500'],
             'meta_title' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string', 'max:500'],
             'status' => ['required', 'in:draft,published,archived'],
@@ -71,6 +72,11 @@ class AdminArticleController
         }
 
         $validated['slug'] = $slug;
+        $validated['featured_image_url'] = $coverService->ensureFeaturedImage(
+            title: (string) $validated['title'],
+            slug: $slug,
+            crawledUrl: $validated['featured_image_url'] ?? null,
+        );
         $validated['author_id'] = Auth::id() ?? 1;
         $validated['content_html'] = nl2br(htmlspecialchars($validated['content_markdown'], ENT_QUOTES, 'UTF-8'));
         $validated['published_at'] = 'published' === $validated['status'] ? now() : null;
@@ -102,7 +108,7 @@ class AdminArticleController
             'category_id' => ['required', 'exists:content_categories,id'],
             'excerpt' => ['required', 'string', 'max:500'],
             'content_markdown' => ['required', 'string'],
-            'featured_image_url' => ['nullable', 'url', 'max:500'],
+            'featured_image_url' => ['nullable', 'string', 'max:500'],
             'meta_title' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string', 'max:500'],
             'status' => ['required', 'in:draft,published,archived'],

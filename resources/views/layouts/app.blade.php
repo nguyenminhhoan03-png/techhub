@@ -32,7 +32,7 @@
     {{-- Dynamic SEO Meta Tags --}}
     <title>@yield('meta_title', __('hero_title_1') . ' — TechHub')</title>
     <meta name="description" content="@yield('meta_description', __('hero_subtitle'))">
-    <meta name="keywords" content="@yield('meta_keywords', 'công cụ lập trình online, json formatter online, jwt debugger, regex tester, tính lãi suất vay, tính bmi online, base64 encode decode, hash generator, tạo sitemap xml, schema markup generator, developer utilities, online tools free, TechHub')">
+    <meta name="keywords" content="@yield('meta_keywords', 'mua bán website, thiết kế website chuẩn seo, source code laravel, phần mềm tiện ích, tài khoản ai, gemini pro 5tb, công cụ lập trình online, json formatter, jwt debugger, TechHub')">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <link rel="canonical" href="@yield('canonical_url', url()->current())">
     
@@ -138,41 +138,110 @@
             {{-- Nav Menu (Desktop) --}}
             <nav class="nav-desktop">
                 <ul class="nav-menu">
-                    <li><a href="{{ url('/tools') }}" class="nav-item-link {{ request()->is('tools*') && !request('category') ? 'active' : '' }}"><x-heroicon-s-bolt style="width: 14px; height: 14px; flex-shrink: 0;" /> {{ __('tools_hub') }}</a></li>
-                    <li><a href="{{ route('articles.index') }}" class="nav-item-link {{ request()->is('articles*') ? 'active' : '' }}"><x-heroicon-o-newspaper style="width: 14px; height: 14px; flex-shrink: 0;" /> {{ __('articles') }}</a></li>
-                    <li><a href="{{ route('games.index') }}" class="nav-item-link {{ request()->is('games*') ? 'active' : '' }}"><x-heroicon-o-puzzle-piece style="width: 14px; height: 14px; flex-shrink: 0;" /> {{ __('games') }}</a></li>
-                    <li><a href="{{ route('deals.index') }}" class="nav-item-link {{ request()->is('deals*') ? 'active' : '' }}" style="position: relative; display: flex; align-items: center; gap: 0.35rem;"><span style="font-size: 13px;">🔥</span> <span>{{ app()->getLocale() === 'en' ? 'AI Deals' : 'Tài Khoản AI' }}</span><span style="font-size: 9px; font-weight: 800; background: linear-gradient(135deg, #ef4444, #f97316); color: #fff; padding: 1px 5px; border-radius: 999px;">-88%</span></a></li>
-                    <li><a href="{{ route('builder.index') }}" class="nav-item-link {{ request()->is('builder*') ? 'active' : '' }}" style="display: flex; align-items: center; gap: 0.35rem;"><span style="font-size: 13px;">🌐</span> <span>{{ __('builder_nav') }}</span><span style="font-size: 9px; font-weight: 800; background: linear-gradient(135deg, #2563eb, #06b6d4); color: #fff; padding: 1px 5px; border-radius: 999px;">{{ __('builder_nav_badge') }}</span></a></li>
+                    <li class="nav-dropdown">
+                        <a href="{{ url('/tools') }}" class="nav-item-link nav-dropdown-trigger {{ (request()->is('tools*') && !request('category')) || request()->is('builder*') ? 'active' : '' }}">
+                            <x-heroicon-s-bolt style="width: 14px; height: 14px; flex-shrink: 0;" />
+                            <span>{{ __('tools_hub') }}</span>
+                            <span class="nav-dropdown-caret" aria-hidden="true">▾</span>
+                        </a>
+                        <div class="nav-dropdown-menu">
+                            <a href="{{ url('/tools') }}" class="nav-dropdown-item {{ request()->is('tools*') ? 'active' : '' }}">
+                                <span class="nav-dropdown-icon">⚡</span>
+                                <span>
+                                    <strong>{{ __('tools_hub') }}</strong>
+                                    <small>{{ app()->getLocale() === 'en' ? '37+ Dev, SEO & Media tools' : '37+ công cụ Dev, SEO & Ảnh' }}</small>
+                                </span>
+                            </a>
+                            <a href="{{ auth()->check() ? route('builder.index') : route('builder.landing') }}" class="nav-dropdown-item {{ request()->is('builder*') || request()->is('website-builder*') ? 'active' : '' }}">
+                                <span class="nav-dropdown-icon">🌐</span>
+                                <span>
+                                    <strong style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                                        <span>{{ __('builder_nav') }}</span>
+                                        <span class="nav-dropdown-badge">{{ __('builder_nav_badge') }}</span>
+                                    </strong>
+                                    <small>{{ app()->getLocale() === 'en' ? 'Visual landing page builder' : 'Tạo landing page kéo thả' }}</small>
+                                </span>
+                            </a>
+                        </div>
+                    </li>
+                    <li class="nav-dropdown">
+                        <a href="{{ route('products.index') }}" class="nav-item-link nav-dropdown-trigger {{ request()->is('products*') || request()->is('services*') ? 'active' : '' }}">
+                            <span style="font-size: 13px;">💼</span>
+                            <span>{{ app()->getLocale() === 'en' ? 'Web & Tools' : 'Website & Tool' }}</span>
+                            <span class="nav-dropdown-caret" aria-hidden="true">▾</span>
+                        </a>
+                        <div class="nav-dropdown-menu">
+                            <a href="{{ route('products.index') }}" class="nav-dropdown-item {{ request()->is('products*') ? 'active' : '' }}">
+                                <span class="nav-dropdown-icon">💼</span>
+                                <span>
+                                    <strong>{{ app()->getLocale() === 'en' ? 'Websites & Tools' : 'Website & Tool Sẵn Có' }}</strong>
+                                    <small>{{ app()->getLocale() === 'en' ? 'Templates, source code & apps' : 'Website mẫu, source code & phần mềm' }}</small>
+                                </span>
+                            </a>
+                            <a href="{{ route('services.index') }}" class="nav-dropdown-item {{ request()->is('services*') ? 'active' : '' }}">
+                                <span class="nav-dropdown-icon">🛠️</span>
+                                <span>
+                                    <strong style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                                        <span>{{ app()->getLocale() === 'en' ? 'Custom Dev & IT Mentoring' : 'Nhận Thiết Kế Web & Hỗ Trợ Đồ Án' }}</span>
+                                        <span class="nav-dropdown-badge">{{ app()->getLocale() === 'en' ? 'NEW' : 'MỚI' }}</span>
+                                    </strong>
+                                    <small>{{ app()->getLocale() === 'en' ? 'Custom apps, debugging & 1-1 mentoring' : 'Code theo yêu cầu, fix bug & mentor 1-1' }}</small>
+                                </span>
+                            </a>
+                        </div>
+                    </li>
+                    <li><a href="{{ route('articles.index') }}" class="nav-item-link {{ request()->is('articles*') ? 'active' : '' }}"><x-heroicon-o-newspaper style="width: 14px; height: 14px; flex-shrink: 0;" /> <span>{{ __('articles') }}</span></a></li>
+                    <li><a href="{{ route('games.index') }}" class="nav-item-link {{ request()->is('games*') ? 'active' : '' }}"><x-heroicon-o-puzzle-piece style="width: 14px; height: 14px; flex-shrink: 0;" /> <span>{{ __('games') }}</span></a></li>
+                    <li><a href="{{ route('deals.index') }}" class="nav-item-link {{ request()->is('deals*') ? 'active' : '' }}"><span style="font-size: 13px;">🤖</span> <span>{{ app()->getLocale() === 'en' ? 'AI Accounts' : 'Tài Khoản AI' }}</span></a></li>
                 </ul>
             </nav>
 
             {{-- Right Controls: Language Switcher, CTA & Mobile Toggle --}}
-            <div class="header-right" style="display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; flex-shrink: 0;">
+            <div class="header-right">
                 
                 {{-- Language Switcher (VI / EN) --}}
-                <div class="lang-switcher" style="flex-shrink: 0;">
+                <div class="lang-switcher header-lang-switcher" aria-label="Language switcher">
                     <a href="{{ route('lang.switch', 'vi') }}" class="lang-btn {{ app()->getLocale() === 'vi' ? 'active' : '' }}" title="Tiếng Việt">
-                        <span>🇻🇳</span> <span>VI</span>
+                        <span>VI</span>
                     </a>
                     <a href="{{ route('lang.switch', 'en') }}" class="lang-btn {{ app()->getLocale() === 'en' ? 'active' : '' }}" title="English">
-                        <span>🇬🇧</span> <span>EN</span>
+                        <span>EN</span>
                     </a>
                 </div>
 
                 @auth
+                    {{-- In-App Notification Bell --}}
+                    <div style="position: relative; display: inline-block; flex-shrink: 0;" id="notif-menu-wrap">
+                        <button type="button" id="btn-notif-bell" aria-label="Thông báo"
+                                onclick="toggleNotifDropdown()"
+                                style="position: relative; width: 36px; height: 36px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem;">
+                            <span>🔔</span>
+                            <span id="notif-badge" style="display: none; position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #ef4444; color: #ffffff; font-size: 0.65rem; font-weight: 800; align-items: center; justify-content: center;">0</span>
+                        </button>
+                        <div id="notif-dropdown" style="display: none; position: absolute; right: 0; top: calc(100% + 8px); background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.14); width: 310px; max-width: calc(100vw - 24px); z-index: 1001; overflow: hidden;">
+                            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; background: #f8fafc; display: flex; justify-content: space-between; align-items: center;">
+                                <strong style="font-size: 0.88rem; color: #0f172a;">Thông báo</strong>
+                                <button type="button" onclick="markAllNotifsRead()" style="border: none; background: transparent; color: #2563eb; font-size: 0.76rem; font-weight: 700; cursor: pointer;">Đánh dấu đã đọc</button>
+                            </div>
+                            <div id="notif-list" style="max-height: 300px; overflow-y: auto;">
+                                <div style="padding: 1rem; text-align: center; font-size: 0.82rem; color: #64748b;">Đang tải...</div>
+                            </div>
+                        </div>
+                    </div>
+
                     {{-- Logged in user menu --}}
-                    <div style="position: relative; display: inline-block; flex-shrink: 0;" id="user-menu-wrap">
-                        <button type="button" onclick="const dd = document.getElementById('user-menu-dropdown'); dd.style.display = dd.style.display === 'block' ? 'none' : 'block';" style="display: inline-flex; align-items: center; gap: 0.5rem; background: #ffffff; border: 1px solid #cbd5e1; height: 36px; padding: 0 0.85rem; border-radius: 999px; cursor: pointer; color: #0f172a; font-weight: 700; font-size: 0.88rem; white-space: nowrap;">
-                            <span style="width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800;">
+                    <div class="header-user-wrap" id="user-menu-wrap">
+                        <button type="button" class="header-user-trigger" aria-label="User menu" onclick="const dd = document.getElementById('user-menu-dropdown'); dd.style.display = dd.style.display === 'block' ? 'none' : 'block';">
+                            <span class="header-user-avatar">
                                 {{ mb_substr(auth()->user()->name, 0, 1) }}
                             </span>
-                            <span style="max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            <span class="header-user-name">
                                 {{ auth()->user()->name }}
                             </span>
-                            <span style="font-size: 0.65rem; color: #64748b;">▼</span>
+                            <span class="header-user-caret">▼</span>
                         </button>
 
-                        <div id="user-menu-dropdown" style="display: none; position: absolute; right: 0; top: calc(100% + 8px); background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.12); width: 220px; z-index: 1000; overflow: hidden;">
+                        <div id="user-menu-dropdown" class="header-user-dropdown">
                             <div style="padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; background: #f8fafc;">
                                 <div style="font-weight: 700; color: #0f172a; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ auth()->user()->name }}</div>
                                 <div style="font-size: 0.78rem; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ auth()->user()->email }}</div>
@@ -196,10 +265,10 @@
                         </div>
                     </div>
                 @else
-                    <a href="{{ route('login') }}" style="display: inline-flex; align-items: center; justify-content: center; height: 36px; color: var(--text-main, #0f172a); font-weight: 700; font-size: 0.88rem; text-decoration: none; padding: 0 0.85rem; border-radius: 999px; white-space: nowrap; flex-shrink: 0; line-height: 1; transition: background 0.15s;" onmouseover="this.style.background='rgba(0,0,0,0.05)'" onmouseout="this.style.background='transparent'">
+                    <a href="{{ route('login') }}" class="header-login-btn">
                         {{ app()->getLocale() === 'en' ? 'Log In' : 'Đăng Nhập' }}
                     </a>
-                    <a href="{{ route('register') }}" class="btn btn-primary btn-sm header-cta-btn" style="display: inline-flex; align-items: center; justify-content: center; height: 36px; background: linear-gradient(135deg, #2563eb, #0284c7); border: none; font-weight: 800; border-radius: 999px; white-space: nowrap; flex-shrink: 0; padding: 0 1.15rem; font-size: 0.88rem; line-height: 1;">
+                    <a href="{{ route('register') }}" class="btn btn-primary btn-sm header-cta-btn header-signup-btn">
                         {{ app()->getLocale() === 'en' ? 'Sign Up' : 'Đăng Ký' }}
                     </a>
                 @endauth
@@ -235,13 +304,25 @@
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('deals.index') }}" class="mobile-nav-link {{ request()->is('deals*') ? 'active' : '' }}" style="color: #ef4444; font-weight: 700;">
-                            <span>🔥</span>
-                            <span>{{ app()->getLocale() === 'en' ? 'AI Deals (-88%)' : 'Tài Khoản AI (-88%)' }}</span>
+                        <a href="{{ route('products.index') }}" class="mobile-nav-link {{ request()->is('products*') ? 'active' : '' }}" style="color: #2563eb; font-weight: 700;">
+                            <span>💼</span>
+                            <span>{{ app()->getLocale() === 'en' ? 'Websites & Tools' : 'Website & Tool' }}</span>
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('builder.index') }}" class="mobile-nav-link {{ request()->is('builder*') ? 'active' : '' }}" style="color: #38bdf8; font-weight: 700;">
+                        <a href="{{ route('services.index') }}" class="mobile-nav-link {{ request()->is('services*') ? 'active' : '' }}" style="color: #0f766e; font-weight: 700;">
+                            <span>🛠️</span>
+                            <span>{{ app()->getLocale() === 'en' ? 'Custom Dev & IT Mentoring' : 'Thiết Kế Web & Hỗ Trợ Đồ Án' }}</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('deals.index') }}" class="mobile-nav-link {{ request()->is('deals*') ? 'active' : '' }}">
+                            <span>🤖</span>
+                            <span>{{ app()->getLocale() === 'en' ? 'AI Accounts' : 'Tài Khoản AI' }}</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ auth()->check() ? route('builder.index') : route('builder.landing') }}" class="mobile-nav-link {{ request()->is('builder*') || request()->is('website-builder*') ? 'active' : '' }}" style="color: #38bdf8; font-weight: 700;">
                             <span>🌐</span>
                             <span>{{ __('builder_nav') }} ({{ __('builder_nav_badge') }})</span>
                         </a>
@@ -292,10 +373,10 @@
                         <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">{{ app()->getLocale() === 'vi' ? 'Ngôn ngữ' : 'Language' }}</span>
                         <div class="lang-switcher">
                             <a href="{{ route('lang.switch', 'vi') }}" class="lang-btn {{ app()->getLocale() === 'vi' ? 'active' : '' }}" title="Tiếng Việt">
-                                <span>🇻🇳</span> <span>VI</span>
+                                <span>VI</span>
                             </a>
                             <a href="{{ route('lang.switch', 'en') }}" class="lang-btn {{ app()->getLocale() === 'en' ? 'active' : '' }}" title="English">
-                                <span>🇬🇧</span> <span>EN</span>
+                                <span>EN</span>
                             </a>
                         </div>
                     </li>
@@ -361,18 +442,24 @@
                 </div>
 
                 <div class="footer-col">
-                    <h4>{{ __('specs_title') }}</h4>
+                    <h4>{{ app()->getLocale() === 'en' ? 'Legal & Support' : 'Pháp Lý & Hỗ Trợ' }}</h4>
                     <ul class="footer-links">
-                        <li><a href="{{ url('/api/tools') }}">{{ __('api_access') }}</a></li>
-                        <li><a href="{{ url('/up') }}">{{ __('system_status') }}</a></li>
-                        <li><a href="{{ url('/admin/login') }}">{{ __('admin_portal') }}</a></li>
-                        <li><a href="{{ url('/tools') }}">{{ __('all_tools') }} (18+)</a></li>
+                        <li><a href="{{ route('products.index') }}">{{ app()->getLocale() === 'en' ? 'Websites & Tools' : 'Showcase Website & Tool' }}</a></li>
+                        <li><a href="{{ route('services.index') }}">{{ app()->getLocale() === 'en' ? 'Custom Dev & IT Mentoring' : 'Thiết Kế Web & Hỗ Trợ Đồ Án' }}</a></li>
+                        <li><a href="{{ auth()->check() ? route('builder.index') : route('builder.landing') }}">{{ __('builder_nav') }}</a></li>
+                        <li><a href="{{ route('legal.about') }}">{{ app()->getLocale() === 'en' ? 'About & Contact' : 'Giới Thiệu & Liên Hệ' }}</a></li>
+                        <li><a href="{{ route('legal.terms') }}">{{ app()->getLocale() === 'en' ? 'Terms of Use' : 'Điều Khoản Sử Dụng' }}</a></li>
+                        <li><a href="{{ route('legal.privacy') }}">{{ app()->getLocale() === 'en' ? 'Privacy Policy' : 'Chính Sách Bảo Mật' }}</a></li>
+                        <li><a href="{{ route('legal.warranty') }}">{{ app()->getLocale() === 'en' ? 'Delivery & Support' : 'Bàn Giao & Hỗ Trợ' }}</a></li>
                     </ul>
                 </div>
             </div>
 
-            <div class="footer-bottom">
+            <div class="footer-bottom" style="display: flex; flex-direction: column; gap: 0.35rem; align-items: center; text-align: center;">
                 <p>&copy; {{ date('Y') }} {{ __('copyright') }}</p>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0;">
+                    Vận hành bởi Independent Developer • Trang giới thiệu sản phẩm &amp; tư vấn kỹ thuật (không tích hợp thanh toán trực tuyến).
+                </p>
             </div>
         </div>
     </footer>
@@ -390,13 +477,72 @@
             if (userMenuWrap && userMenuDropdown && !userMenuWrap.contains(e.target)) {
                 userMenuDropdown.style.display = 'none';
             }
+            const notifWrap = document.getElementById('notif-menu-wrap');
+            const notifDropdown = document.getElementById('notif-dropdown');
+            if (notifWrap && notifDropdown && !notifWrap.contains(e.target)) {
+                notifDropdown.style.display = 'none';
+            }
         });
+
+        @auth
+        function renderNotifications(data) {
+            const badge = document.getElementById('notif-badge');
+            const list = document.getElementById('notif-list');
+            if (!badge || !list || !data) return;
+            const count = Number(data.unread_count || 0);
+            if (count > 0) {
+                badge.textContent = count > 99 ? '99+' : String(count);
+                badge.style.display = 'inline-flex';
+            } else {
+                badge.style.display = 'none';
+            }
+            const items = data.notifications || [];
+            if (!items.length) {
+                list.innerHTML = '<div style="padding: 1.2rem; text-align: center; font-size: 0.82rem; color: #64748b;">Chưa có thông báo nào.</div>';
+                return;
+            }
+            list.innerHTML = items.map(n => {
+                const bg = n.is_read ? '#ffffff' : '#eff6ff';
+                const tag = n.action_url ? 'a' : 'div';
+                const hrefAttr = n.action_url ? `href="${n.action_url}"` : '';
+                return `<${tag} ${hrefAttr} style="display: block; padding: 0.7rem 1rem; border-bottom: 1px solid #f1f5f9; background: ${bg}; text-decoration: none; color: #0f172a;">
+                    <div style="font-size: 0.82rem; font-weight: 700; margin-bottom: 0.15rem;">${n.title}</div>
+                    ${n.body ? `<div style="font-size: 0.76rem; color: #475569; line-height: 1.4;">${n.body}</div>` : ''}
+                    <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 0.2rem;">${n.created_at || ''}</div>
+                </${tag}>`;
+            }).join('');
+        }
+
+        function fetchNotifications() {
+            fetch('/api/notifications', { headers: { 'Accept': 'application/json' } })
+                .then(r => r.ok ? r.json() : null)
+                .then(res => { if (res && res.success) renderNotifications(res.data); })
+                .catch(() => {});
+        }
+
+        function toggleNotifDropdown() {
+            const dd = document.getElementById('notif-dropdown');
+            if (!dd) return;
+            const open = dd.style.display === 'block';
+            dd.style.display = open ? 'none' : 'block';
+            if (!open) fetchNotifications();
+        }
+
+        function markAllNotifsRead() {
+            fetch('/api/notifications/read-all', {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
+            }).then(() => fetchNotifications()).catch(() => {});
+        }
+
+        document.addEventListener('DOMContentLoaded', fetchNotifications);
+        @endauth
     </script>
 
-    {{-- Adsterra Social Bar Network (muabanwebsite.io.vn) --}}
+    {{-- Adsterra Social Bar Network (Disabled by default for clean showcase) --}}
     @php
-        $isSocialBarEnabled = (bool) \Application\Setting\Services\SettingService::get('adsterra_social_bar_enabled', true);
-        $adsterraSocialBarUrl = \Application\Setting\Services\SettingService::get('adsterra_social_bar_script', 'https://pl29185068.profitableratecpmnetwork.com/55/e8/26/55e826ce1e422334693b249b9893e1d8.js');
+        $isSocialBarEnabled = filter_var(\Application\Setting\Services\SettingService::get('adsterra_social_bar_enabled', false), FILTER_VALIDATE_BOOLEAN);
+        $adsterraSocialBarUrl = \Application\Setting\Services\SettingService::get('adsterra_social_bar_script', '');
     @endphp
     @if($isSocialBarEnabled && !empty($adsterraSocialBarUrl))
         <script src="{{ $adsterraSocialBarUrl }}"></script>

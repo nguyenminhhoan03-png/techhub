@@ -7,7 +7,9 @@ use Presentation\Admin\Controllers\AdminAdController;
 use Presentation\Admin\Controllers\AdminAuthController;
 use Presentation\Admin\Controllers\AdminDashboardController;
 use Presentation\Admin\Controllers\AdminDealController;
+use Presentation\Admin\Controllers\AdminProductInquiryController;
 use Presentation\Admin\Controllers\AdminSettingController;
+use Presentation\Admin\Controllers\AdminShowcaseProductController;
 use Presentation\Admin\Controllers\AdminToolController;
 use Presentation\Admin\Controllers\AdminUserController;
 use Presentation\Admin\Middleware\AdminMiddleware;
@@ -44,6 +46,24 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::put('/{id}', [AdminAdController::class, 'update'])->name('update');
             Route::post('/{id}/toggle', [AdminAdController::class, 'toggle'])->name('toggle');
             Route::delete('/{id}', [AdminAdController::class, 'destroy'])->name('destroy');
+        });
+
+        // Website & Tool Showcase Management
+        Route::prefix('products')->name('products.')->group(function (): void {
+            Route::get('/', [AdminShowcaseProductController::class, 'index'])->name('index');
+            Route::get('/create', [AdminShowcaseProductController::class, 'create'])->name('create');
+            Route::post('/', [AdminShowcaseProductController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [AdminShowcaseProductController::class, 'edit'])->name('edit');
+            Route::put('/{id}', [AdminShowcaseProductController::class, 'update'])->name('update');
+            Route::post('/{id}/toggle', [AdminShowcaseProductController::class, 'toggle'])->name('toggle');
+            Route::delete('/{id}', [AdminShowcaseProductController::class, 'destroy'])->name('destroy');
+        });
+
+        // Customer Consultation Inquiries Management
+        Route::prefix('inquiries')->name('inquiries.')->group(function (): void {
+            Route::get('/', [AdminProductInquiryController::class, 'index'])->name('index');
+            Route::put('/{id}', [AdminProductInquiryController::class, 'updateStatus'])->name('update');
+            Route::delete('/{id}', [AdminProductInquiryController::class, 'destroy'])->name('destroy');
         });
 
         // AI Deals & Digital Subscriptions Management

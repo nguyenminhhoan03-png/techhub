@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Presentation\WebsiteBuilder\Controllers\Api;
 
+use Application\Notification\Services\NotificationService;
 use Application\WebsiteBuilder\Actions\PublishWebsiteAction;
 use Domain\WebsiteBuilder\Entities\Website;
 use Illuminate\Http\JsonResponse;
@@ -22,6 +23,14 @@ class PublishApiController extends Controller
         $website = Website::where('user_id', $userId)->findOrFail($id);
 
         $publishedSite = $action->execute($website, $userId);
+
+        app(NotificationService::class)->notifyUser(
+            userId: $userId,
+            type: 'site_published',
+            title: "Đã xuất bản {$website->name} ({$publishedSite->version_tag})",
+            body: "Website của bạn đã được biên dịch tĩnh thành công.",
+            actionUrl: route('builder.preview', $website->id),
+        );
 
         return response()->json([
             'success' => true,

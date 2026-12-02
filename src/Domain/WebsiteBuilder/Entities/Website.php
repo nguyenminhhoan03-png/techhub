@@ -76,6 +76,11 @@ class Website extends Model
         return $this->hasMany(Asset::class, 'website_id');
     }
 
+    public function leads(): HasMany
+    {
+        return $this->hasMany(WebsiteLead::class, 'website_id')->orderByDesc('id');
+    }
+
     public function settings(): HasOne
     {
         return $this->hasOne(WebsiteSetting::class, 'website_id');

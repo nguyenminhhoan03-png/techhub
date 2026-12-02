@@ -1,11 +1,33 @@
 @extends('layouts.app')
 
-@section('meta_title', 'Cửa Hàng Tài Khoản AI & Bản Quyền Phần Mềm Giá Rẻ | TechHub Deals')
-@section('meta_description', 'Mua tài khoản Google AI Pro (Gemini Advanced 5TB + Antigravity) chính chủ giá rẻ chỉ từ 50k. Kích hoạt trực tiếp trên email khách, bảo mật tuyệt đối, bảo hành full 12 tháng 1-đổi-1.')
+@section('meta_title', 'Tài Khoản AI — Nâng Cấp Google AI Pro, Gemini Pro 5TB & Antigravity | TechHub')
+@section('meta_description', 'Tài khoản AI & Cloud: nâng cấp Google AI Pro (Gemini Pro + 5TB Cloud + Antigravity) 12 tháng từ 50.000đ. Dữ liệu riêng tư trên email cá nhân, bảo hành full 12 tháng.')
 @section('canonical_url', route('deals.index'))
-@section('meta_keywords', 'tài khoản google ai pro giá rẻ, mua gemini pro 5tb, antigravity pro, gemini advanced, tài khoản ai chính chủ, techhub deals')
+@section('meta_keywords', 'tài khoản ai, nâng cấp google ai pro, gemini pro 5tb, antigravity pro, tài khoản gemini pro 1 năm, techhub')
 @section('og_type', 'website')
 @section('og_image', asset('images/deals/gemini-pro-5tb.png'))
+
+@push('schemas')
+@php
+    $dealsCollectionSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'CollectionPage',
+        'name' => 'Tài Khoản AI & Cloud 5TB | TechHub',
+        'url' => route('deals.index'),
+        'description' => 'Nâng cấp Google AI Pro (Gemini Pro + 5TB Cloud + Antigravity) 12 tháng từ 50.000đ, dữ liệu riêng tư, bảo hành full 12 tháng.',
+    ];
+    $dealsBreadcrumbSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Trang Chủ', 'item' => url('/')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Tài Khoản AI', 'item' => route('deals.index')],
+        ],
+    ];
+@endphp
+<script type="application/ld+json">@json($dealsCollectionSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)</script>
+<script type="application/ld+json">@json($dealsBreadcrumbSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)</script>
+@endpush
 
 @section('content')
 <section class="deals-portal-section" style="padding: 2.5rem 0 4.5rem;">
@@ -15,24 +37,24 @@
         <div class="breadcrumb" style="margin-bottom: 1.5rem;">
             <a href="{{ url('/') }}">{{ __('home') }}</a>
             <span>/</span>
-            <span style="color: var(--text-main); font-weight: 600;">🔥 Cửa Hàng Tài Khoản AI &amp; Deals</span>
+            <span style="color: var(--text-main); font-weight: 600;">🤖 Tài Khoản AI</span>
         </div>
 
         {{-- Hero Store Header Banner --}}
-        <div style="background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #1e1b4b 100%); border: 1px solid rgba(99,102,241,0.3); border-radius: var(--radius-xl); padding: 2.5rem 2rem; margin-bottom: 2.5rem; position: relative; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.4);">
+        <div class="page-hero-banner" style="background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #1e1b4b 100%); border: 1px solid rgba(99,102,241,0.3); border-radius: var(--radius-xl); padding: 2.5rem 2rem; margin-bottom: 2.5rem; position: relative; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.4);">
             {{-- Background ambient glow --}}
             <div style="position: absolute; right: -80px; top: -80px; width: 320px; height: 320px; background: radial-gradient(circle, rgba(99,102,241,0.35) 0%, transparent 70%); pointer-events: none;"></div>
             <div style="position: absolute; left: 30%; bottom: -100px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(16,185,129,0.2) 0%, transparent 70%); pointer-events: none;"></div>
 
             <div style="position: relative; z-index: 2; max-width: 780px;">
                 <div style="display: inline-flex; align-items: center; gap: 0.45rem; background: rgba(99,102,241,0.2); border: 1px solid rgba(99,102,241,0.4); padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; color: #a5b4fc; margin-bottom: 1rem;">
-                    <span>✨</span> <span>TIẾT KIỆM ĐẾN 90% — BẢN QUYỀN CHÍNH CHỦ CHO DEVELOPER</span>
+                    <span>✨</span> <span>TÀI KHOẢN AI &amp; CLOUD — BẢO HÀNH FULL 12 THÁNG</span>
                 </div>
                 <h1 style="font-size: 2.2rem; font-weight: 900; color: #ffffff; line-height: 1.25; margin-bottom: 0.85rem; letter-spacing: -0.02em;">
-                    Cửa Hàng Tài Khoản Google AI Pro &amp; Cloud 5TB
+                    Cửa Hàng Tài Khoản AI &amp; Cloud 5TB
                 </h1>
                 <p style="color: #cbd5e1; font-size: 1rem; line-height: 1.7; margin-bottom: 1.5rem;">
-                    Nâng cấp tài khoản <strong>Google AI Pro (Gemini Advanced + 5TB Cloud + Antigravity)</strong> trực tiếp trên email chính chủ của bạn. Bảo mật riêng tư 100%, bảo hành suốt thời hạn 12 tháng.
+                    Nâng cấp <strong>Google AI Pro (Gemini Pro + 5TB Cloud + Antigravity)</strong> dùng trên email cá nhân hoặc cấp tài khoản quản lý Family riêng. Dữ liệu độc lập, xử lý nhanh 5 – 15 phút, bảo hành full 12 tháng.
                 </p>
 
                 {{-- Fast Contact Badges --}}
@@ -45,7 +67,7 @@
                        style="display: inline-flex; align-items: center; gap: 0.45rem; background: #229ed9; color: #ffffff; text-decoration: none; padding: 0.55rem 1.15rem; border-radius: 999px; font-size: 0.88rem; font-weight: 700; box-shadow: 0 4px 14px rgba(34,158,217,0.4);">
                         <span>🚀</span> <span>Telegram: @hoannm</span>
                     </a>
-                    <span style="color: #94a3b8; font-size: 0.82rem; font-weight: 600;">⚡ Kích hoạt trong 5 - 15 phút</span>
+                    <span style="display: inline-flex; align-items: center; gap: 0.35rem; background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.45); color: #6ee7b7; padding: 0.4rem 0.9rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700;">✅ Test trước — OK mới thanh toán</span>
                 </div>
             </div>
         </div>
@@ -74,16 +96,25 @@
         </div>
 
         {{-- Products Grid --}}
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.75rem; margin-bottom: 3.5rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1.75rem; margin-bottom: 3.5rem;">
             @forelse($deals as $deal)
                 <div class="deal-store-card" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 2px 10px rgba(0,0,0,0.03); position: relative;"
                      onmouseover="this.style.transform='translateY(-4px)';this.style.borderColor='var(--accent-indigo)';this.style.boxShadow='0 12px 30px rgba(99,102,241,0.15)'"
                      onmouseout="this.style.transform='translateY(0)';this.style.borderColor='var(--border-subtle)';this.style.boxShadow='0 2px 10px rgba(0,0,0,0.03)'">
 
                     {{-- Product Image Wrap --}}
+                    @php
+                        $cardThumbSrc = $deal->thumbnail_url;
+                        if ($cardThumbSrc && str_starts_with($cardThumbSrc, '/') && ! str_contains($cardThumbSrc, '?')) {
+                            $mtime = @filemtime(public_path(ltrim($cardThumbSrc, '/')));
+                            if ($mtime) {
+                                $cardThumbSrc .= '?v=' . $mtime;
+                            }
+                        }
+                    @endphp
                     <div style="position: relative; aspect-ratio: 1 / 1; width: 100%; background: #0a0e17; overflow: hidden;">
-                        @if($deal->thumbnail_url)
-                            <img src="{{ $deal->thumbnail_url }}" alt="{{ $deal->name }}" loading="lazy"
+                        @if($cardThumbSrc)
+                            <img src="{{ $cardThumbSrc }}" alt="{{ $deal->name }}" loading="lazy"
                                  style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;"
                                  onmouseover="this.style.transform='scale(1.05)'"
                                  onmouseout="this.style.transform='scale(1)'">
@@ -138,14 +169,21 @@
                             </a>
                         </h3>
 
-                        {{-- Social Proof (Rating & Sold) --}}
-                        <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1rem;">
-                            <span style="color: #f59e0b; font-weight: 700;">⭐ {{ number_format($deal->rating, 1) }}</span>
-                            <span>•</span>
-                            <span>{{ number_format($deal->rating_count ?: 346) }} đánh giá</span>
-                            <span>•</span>
-                            <span style="color: var(--accent-emerald); font-weight: 600;">Đã bán {{ number_format($deal->sold_count ?: 7700) }}</span>
-                        </div>
+                        {{-- Social Proof (Only rendered when real data > 0) --}}
+                        @if($deal->rating_count > 0 || $deal->sold_count > 0)
+                            <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1rem;">
+                                @if($deal->rating_count > 0)
+                                    <span style="color: #f59e0b; font-weight: 700;">⭐ {{ number_format($deal->rating, 1) }}</span>
+                                    <span>({{ number_format($deal->rating_count) }} đánh giá)</span>
+                                @endif
+                                @if($deal->rating_count > 0 && $deal->sold_count > 0)
+                                    <span>•</span>
+                                @endif
+                                @if($deal->sold_count > 0)
+                                    <span style="color: var(--accent-emerald); font-weight: 600;">Đã xử lý {{ number_format($deal->sold_count) }}</span>
+                                @endif
+                            </div>
+                        @endif
 
                         {{-- Price Row --}}
                         <div style="margin-top: auto; padding-top: 0.85rem; border-top: 1px solid var(--border-subtle); display: flex; align-items: baseline; justify-content: space-between;">
@@ -189,14 +227,14 @@
         @endif
 
         {{-- Trust & Support Block --}}
-        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 2.25rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.75rem; box-shadow: var(--shadow-card);">
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 2.25rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1.75rem; box-shadow: var(--shadow-card);">
             <div style="display: flex; gap: 1rem; align-items: flex-start;">
                 <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16,185,129,0.1); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0;">
-                    🛡️
+                    ✅
                 </div>
                 <div>
-                    <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem;">Bảo Vệ Bởi Escrow</h4>
-                    <p style="font-size: 0.82rem; color: var(--text-sub); line-height: 1.6;">Giao dịch minh bạch, bảo lưu thanh toán 72h cho tới khi bạn kích hoạt thành công.</p>
+                    <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem;">Test Trước — OK Mới Thanh Toán</h4>
+                    <p style="font-size: 0.82rem; color: var(--text-sub); line-height: 1.6;">Kích hoạt kiểm tra trực tiếp trên tài khoản của bạn, xác nhận hoạt động ổn định rồi mới thanh toán.</p>
                 </div>
             </div>
 
@@ -205,18 +243,18 @@
                     ⚡
                 </div>
                 <div>
-                    <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem;">Giao Hàng Tức Thì</h4>
-                    <p style="font-size: 0.82rem; color: var(--text-sub); line-height: 1.6;">Xử lý và kích hoạt tài khoản trong vòng 5 - 15 phút sau khi nhận thông tin email.</p>
+                    <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem;">Hỗ Trợ Triển Khai Nhanh</h4>
+                    <p style="font-size: 0.82rem; color: var(--text-sub); line-height: 1.6;">Hướng dẫn sử dụng và hỗ trợ kỹ thuật trực tiếp trong giờ làm việc theo lịch hẹn.</p>
                 </div>
             </div>
 
             <div style="display: flex; gap: 1rem; align-items: flex-start;">
                 <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(245,158,11,0.1); color: #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0;">
-                    🔒
+                    🛡️
                 </div>
                 <div>
-                    <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem;">Chính Chủ &amp; Bảo Hành 1 Năm</h4>
-                    <p style="font-size: 0.82rem; color: var(--text-sub); line-height: 1.6;">Kích hoạt trên tài khoản cá nhân, bảo hành trọn vẹn 12 tháng 1-đổi-1.</p>
+                    <h4 style="font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem;">Chính Sách Hỗ Trợ Rõ Ràng</h4>
+                    <p style="font-size: 0.82rem; color: var(--text-sub); line-height: 1.6;">Cam kết hỗ trợ kỹ thuật theo đúng phạm vi đã thống nhất cho từng gói dịch vụ.</p>
                 </div>
             </div>
         </div>

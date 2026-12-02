@@ -49,3 +49,19 @@ Route::controller(\Presentation\Http\Controllers\Web\DealController::class)->gro
     Route::get('/deals/{slug}', 'show')->name('deals.show');
 });
 
+// Website, Source Code & Tool Showcase
+Route::controller(\Presentation\Http\Controllers\Web\ShowcaseController::class)->group(function (): void {
+    Route::get('/products', 'index')->name('products.index');
+    Route::get('/services', 'services')->name('services.index');
+    Route::post('/products/inquiries', 'storeInquiry')->middleware('throttle:10,1')->name('products.inquiries.store');
+    Route::get('/products/{slug}', 'show')->name('products.show');
+});
+
+// Legal & Transparency Pages
+Route::controller(\Presentation\Http\Controllers\Web\LegalPageController::class)->group(function (): void {
+    Route::get('/about', 'about')->name('legal.about');
+    Route::get('/terms', 'terms')->name('legal.terms');
+    Route::get('/privacy', 'privacy')->name('legal.privacy');
+    Route::get('/warranty', 'warranty')->name('legal.warranty');
+});
+

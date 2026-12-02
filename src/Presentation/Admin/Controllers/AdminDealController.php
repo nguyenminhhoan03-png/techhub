@@ -218,19 +218,19 @@ class AdminDealController extends Controller
     {
         return [
             [
+                'icon'  => '✅',
+                'title' => 'Test trước, OK mới thanh toán',
+                'desc'  => 'Kích hoạt xong kiểm tra đầy đủ tính năng rồi mới thanh toán',
+            ],
+            [
+                'icon'  => '🔒',
+                'title' => 'Dữ liệu riêng tư',
+                'desc'  => 'Dùng trên email riêng, độc lập dữ liệu hoàn toàn',
+            ],
+            [
                 'icon'  => '🛡️',
-                'title' => 'Bảo vệ bởi Escrow',
-                'desc'  => 'Giao dịch an toàn & uy tín tuyệt đối',
-            ],
-            [
-                'icon'  => '⏱️',
-                'title' => 'Giữ tiền 72h',
-                'desc'  => 'Bảo hành 1-đổi-1 hoặc hoàn tiền nếu lỗi',
-            ],
-            [
-                'icon'  => '⚡',
-                'title' => 'Giao hàng tức thì',
-                'desc'  => 'Kích hoạt ngay trong 5 - 15 phút',
+                'title' => 'Bảo hành full 12 tháng',
+                'desc'  => 'Hỗ trợ kỹ thuật theo đúng thỏa thuận ban đầu',
             ],
         ];
     }

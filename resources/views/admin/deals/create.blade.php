@@ -40,7 +40,7 @@
                         Tên sản phẩm / Gói dịch vụ <span style="color: red;">*</span>
                     </label>
                     <input type="text" name="name" id="deal-name" value="{{ old('name') }}" required
-                           placeholder="Ví dụ: Gemini Pro + 5TB + Antigravity - Hạn 1 năm | Nâng chính chủ riêng tư"
+                           placeholder="Ví dụ: Gói Hỗ Trợ Thiết Lập & Cấu Hình Công Cụ"
                            style="width: 100%; padding: 0.65rem 0.85rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-main); font-size: 0.9rem;">
                 </div>
 
@@ -80,7 +80,7 @@
                     <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.4rem;">
                         Nhãn Badge chính
                     </label>
-                    <input type="text" name="badge_text" value="{{ old('badge_text', 'KHÔNG TRÙNG') }}" placeholder="KHÔNG TRÙNG / HOT"
+                    <input type="text" name="badge_text" value="{{ old('badge_text', 'HỖ TRỢ 1-1') }}" placeholder="HỖ TRỢ 1-1 / NỔI BẬT"
                            style="width: 100%; padding: 0.65rem 0.85rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-main); font-size: 0.9rem;">
                 </div>
 
@@ -88,7 +88,7 @@
                     <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.4rem;">
                         Nhãn phụ (Hãng/Loại)
                     </label>
-                    <input type="text" name="sub_badge" value="{{ old('sub_badge', 'GOOGLE') }}" placeholder="GOOGLE / OPENAI"
+                    <input type="text" name="sub_badge" value="{{ old('sub_badge', 'TƯ VẤN') }}" placeholder="TƯ VẤN / DỊCH VỤ"
                            style="width: 100%; padding: 0.65rem 0.85rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-main); font-size: 0.9rem;">
                 </div>
 
@@ -96,8 +96,8 @@
                     <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.4rem;">
                         Tags từ khóa (cách nhau bởi dấu phẩy)
                     </label>
-                    <input type="text" name="tags_raw" value="{{ old('tags_raw', 'google one pro, antigravity pro, gemini pro') }}"
-                           placeholder="google one pro, antigravity pro, gemini pro"
+                    <input type="text" name="tags_raw" value="{{ old('tags_raw', 'tư vấn, cấu hình, hỗ trợ kỹ thuật') }}"
+                           placeholder="tư vấn, cấu hình, hỗ trợ kỹ thuật"
                            style="width: 100%; padding: 0.65rem 0.85rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-main); font-size: 0.9rem;">
                 </div>
             </div>
@@ -229,16 +229,16 @@
                 <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.4rem;">
                     Tóm tắt ngắn (Hiện ở thẻ card danh mục)
                 </label>
-                <textarea name="summary" rows="2" placeholder="Nâng cấp tài khoản Google AI Pro (Gemini Advanced 5TB Cloud Storage + Antigravity) bản quyền 1 năm chính chủ..."
-                          style="width: 100%; padding: 0.65rem 0.85rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-main); font-size: 0.88rem;">{{ old('summary', 'Nâng cấp tài khoản Google AI Pro (Gemini Advanced + 5TB Google Drive + Antigravity) hạn 1 năm. Kích hoạt trực tiếp trên email chính chủ, riêng tư bảo mật dữ liệu tuyệt đối.') }}</textarea>
+                <textarea name="summary" rows="2" placeholder="Mô tả ngắn gọn phạm vi dịch vụ hoặc gói hỗ trợ..."
+                          style="width: 100%; padding: 0.65rem 0.85rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-main); font-size: 0.88rem;">{{ old('summary', '') }}</textarea>
             </div>
 
             <div>
                 <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.4rem;">
                     Mô tả chi tiết &amp; Hướng dẫn (Hỗ trợ Markdown)
                 </label>
-                <textarea name="description_markdown" rows="10" placeholder="Chi tiết tính năng, quyền lợi bản quyền, chính sách bảo hành..."
-                          style="width: 100%; padding: 0.85rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-main); font-family: monospace; font-size: 0.88rem; line-height: 1.6;">{{ old('description_markdown', "## 🌟 Quyền Lợi Bản Quyền Đi Kèm:\n- **Gemini Advanced:** Sử dụng mô hình AI thông minh nhất thế giới của Google.\n- **Dung lượng 5TB Google Drive:** Lưu trữ dữ liệu thả ga, backup source code.\n- **Hỗ trợ Antigravity / Google AI Studio:** Mở khóa toàn bộ tính năng developer.\n- **Chính chủ 100%:** Nâng cấp trực tiếp trên email cá nhân của bạn.\n\n## 📋 Quy Trình Kích Hoạt & Bảo Hành\n- Nhắn tin qua Zalo hoặc Telegram để gửi email cần nâng cấp.\n- Kích hoạt xong trong 5 - 15 phút.\n- Bảo hành trọn gói 12 tháng 1-đổi-1.") }}</textarea>
+                <textarea name="description_markdown" rows="10" placeholder="Chi tiết tính năng, phạm vi hỗ trợ, chính sách..."
+                          style="width: 100%; padding: 0.85rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-main); font-family: monospace; font-size: 0.88rem; line-height: 1.6;">{{ old('description_markdown', "## 🌟 Thông Tin Dịch Vụ\n- Mô tả rõ ràng phạm vi hỗ trợ và hướng dẫn sử dụng.\n\n## 📋 Quy Trình Liên Hệ\n- Nhắn tin qua Zalo hoặc Telegram để trao đổi trực tiếp.\n- Hỗ trợ theo đúng thỏa thuận của gói.") }}</textarea>
             </div>
         </div>
 

@@ -18,6 +18,10 @@ use Illuminate\Support\Str;
  * @property string $title
  * @property string $slug
  * @property bool $is_home
+ * @property string|null $meta_title
+ * @property string|null $meta_description
+ * @property string|null $og_image_url
+ * @property bool $noindex
  * @property array $draft_content
  * @property int $version_number
  * @property PageStatus $status
@@ -39,6 +43,10 @@ class Page extends Model
         'title',
         'slug',
         'is_home',
+        'meta_title',
+        'meta_description',
+        'og_image_url',
+        'noindex',
         'draft_content',
         'version_number',
         'status',
@@ -46,6 +54,7 @@ class Page extends Model
 
     protected $casts = [
         'is_home' => 'boolean',
+        'noindex' => 'boolean',
         'draft_content' => 'array',
         'version_number' => 'integer',
         'status' => PageStatus::class,

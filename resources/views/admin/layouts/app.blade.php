@@ -66,6 +66,12 @@
                 <a href="{{ route('admin.tools.index') }}" class="admin-nav-item {{ request()->routeIs('admin.tools.*') ? 'active' : '' }}" style="display: flex; align-items: center; gap: 0.5rem;">
                     <span style="display: flex; align-items: center;"><x-heroicon-o-wrench-screwdriver style="width: 1.2em; height: 1.2em;" /></span> <span>Công Cụ &amp; Danh Mục</span>
                 </a>
+                <a href="{{ route('admin.products.index') }}" class="admin-nav-item {{ request()->routeIs('admin.products.*') ? 'active' : '' }}" style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="display: flex; align-items: center;"><x-heroicon-o-briefcase style="width: 1.2em; height: 1.2em; color: #2563eb;" /></span> <span style="font-weight: 700; color: #2563eb;">Shop Website &amp; Tool</span>
+                </a>
+                <a href="{{ route('admin.inquiries.index') }}" class="admin-nav-item {{ request()->routeIs('admin.inquiries.*') ? 'active' : '' }}" style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="display: flex; align-items: center;"><x-heroicon-o-inbox style="width: 1.2em; height: 1.2em;" /></span> <span>Yêu Cầu Tư Vấn</span>
+                </a>
                 <a href="{{ route('admin.deals.index') }}" class="admin-nav-item {{ request()->routeIs('admin.deals.*') ? 'active' : '' }}" style="display: flex; align-items: center; gap: 0.5rem;">
                     <span style="display: flex; align-items: center;"><x-heroicon-o-shopping-bag style="width: 1.2em; height: 1.2em; color: var(--accent-emerald);" /></span> <span style="font-weight: 700; color: var(--accent-emerald);">Tài Khoản AI &amp; Deals</span>
                 </a>

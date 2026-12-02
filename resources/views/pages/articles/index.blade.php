@@ -102,7 +102,7 @@
                     <article class="tool-card" style="padding: 0; overflow: hidden; display: flex; flex-direction: column;">
                         @if($art->featured_image_url)
                             <a href="{{ route('articles.show', $art->slug) }}" style="display: block; height: 200px; overflow: hidden; position: relative;">
-                                <img src="{{ $art->featured_image_url }}" alt="{{ $art->title }}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease;">
+                                <img src="{{ $art->featured_image_url }}" alt="{{ $art->title }}" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease;">
                                 <span class="badge {{ $art->type->badgeClass() }}" style="position: absolute; top: 1rem; left: 1rem; backdrop-filter: blur(8px);">
                                     {{ $art->type->label() }}
                                 </span>

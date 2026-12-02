@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
@@ -15,6 +16,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/grapesjs/dist/css/grapes.min.css">
+    <style>
+        .pro-tpl-card { width: 100%; display: flex; align-items: flex-start; gap: 10px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; cursor: pointer; transition: all 0.15s ease; }
+        .pro-tpl-card:hover { border-color: #3b82f6; background: #eff6ff; }
+        .pro-theme-chip { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; cursor: pointer; text-align: left; }
+        .pro-theme-chip:hover { border-color: #3b82f6; background: #f8fafc; }
+        .pro-seo-label { display: block; font-size: 0.72rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
+        .pro-seo-input { width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.78rem; color: #0f172a; background: #fff; font-family: inherit; }
+        .pro-seo-input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
+        .pro-mini-btn { border: 1px solid #e2e8f0; background: #f8fafc; color: #334155; border-radius: 5px; padding: 3px 6px; font-size: 0.68rem; cursor: pointer; }
+        .pro-mini-btn:hover { background: #e2e8f0; }
+    </style>
 
     <style>
         :root {
@@ -68,6 +80,7 @@
             width: 100%;
             max-width: 100vw;
             overflow: hidden;
+            overscroll-behavior: none;
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             background: var(--bg-canvas-outer);
             color: var(--text-main);
@@ -768,12 +781,24 @@
             }
         }
 
-        /* Ẩn badge hiển thị tên "Body" trên khung vẽ */
+        /* Ẩn badge hiển thị tên "Body" và viền highlight trùng lặp trên khung vẽ */
         .gjs-badge[data-badge="Body"],
         .gjs-badge[data-badge="body"],
         .gjs-badge[data-badge="wrapper"],
         .gjs-badge[data-badge="Wrapper"] {
             display: none !important;
+        }
+        .gjs-highlighter,
+        .gjs-highlighter-sel {
+            outline: none !important;
+            border: none !important;
+        }
+        .gjs-badge {
+            pointer-events: none !important;
+            font-size: 10px !important;
+            padding: 2px 6px !important;
+            border-radius: 4px !important;
+            font-weight: 700 !important;
         }
 
         /* Canvas Interactive Viewport */
@@ -784,6 +809,7 @@
             height: 100%;
             position: relative;
             overflow: hidden;
+            overscroll-behavior: none;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -793,8 +819,9 @@
         .canvas-viewport-wrapper {
             position: relative;
             background: #ffffff;
-            height: calc(100% - 28px);
-            min-height: 560px;
+            height: calc(100% - 20px);
+            min-height: 0;
+            max-height: calc(100% - 20px);
             border-radius: 8px;
             transition: box-shadow 0.2s ease;
             box-shadow: 0 20px 50px -10px rgba(15, 23, 42, 0.15), 0 0 0 1px rgba(15, 23, 42, 0.08);
@@ -806,7 +833,7 @@
         }
 
         .canvas-viewport-wrapper.mode-desktop {
-            width: 1200px;
+            width: min(1200px, calc(100% - 32px));
         }
         .canvas-viewport-wrapper.mode-tablet {
             width: 768px;
@@ -1254,6 +1281,7 @@
             background-color: #ffffff !important;
             background: #ffffff !important;
             position: absolute !important;
+            overflow: hidden !important;
             margin: 0 !important;
             padding: 0 !important;
         }
@@ -1271,6 +1299,7 @@
             right: 0 !important;
             bottom: 0 !important;
             position: absolute !important;
+            overflow: hidden !important;
             margin: 0 !important;
             padding: 0 !important;
         }
@@ -1285,6 +1314,7 @@
             margin: 0 !important;
             padding: 0 !important;
             position: absolute !important;
+            overflow: hidden !important;
             background: #ffffff !important;
         }
 
@@ -1321,9 +1351,20 @@
             padding: 3px 4px !important;
             box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16) !important;
             display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
             align-items: center !important;
             gap: 3px !important;
+            width: max-content !important;
+            max-width: none !important;
             z-index: 99999 !important;
+        }
+        .gjs-toolbar-items {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 2px !important;
         }
         .gjs-toolbar-item {
             color: #334155 !important;
@@ -1658,18 +1699,18 @@
 
         /* Label Styling */
         .gjs-sm-property .gjs-sm-label {
-            font-size: 0.69rem !important;
+            font-size: 0.67rem !important;
             font-weight: 700 !important;
             color: #475569 !important;
             text-transform: uppercase !important;
-            letter-spacing: 0.03em !important;
-            margin-bottom: 2px !important;
+            letter-spacing: 0.02em !important;
+            line-height: 1.25 !important;
+            margin-bottom: 3px !important;
             display: flex !important;
             align-items: center !important;
             justify-content: space-between !important;
-            white-space: nowrap !important;
-            overflow: hidden !important;
-            text-overflow: ellipsis !important;
+            white-space: normal !important;
+            word-break: break-word !important;
         }
 
         /* Clear Button (Undo / Reset Property) */
@@ -2403,6 +2444,9 @@
             <button onclick="publishSite()" class="btn-topbar btn-publish-ssg" title="Biên dịch tĩnh SSG lên S3 / Cloudflare CDN">
                 <i class="fa fa-rocket"></i> <span data-i18n="publish">Xuất Bản</span>
             </button>
+            <a href="{{ url('/api/builder/websites/' . $page->website->id . '/export') }}" class="btn-topbar" style="background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1;" title="Tải xuống toàn bộ mã nguồn HTML/CSS ZIP">
+                <i class="fa fa-file-zipper"></i> <span>ZIP</span>
+            </a>
             <a href="{{ route('builder.preview', $page->website->id) }}" target="_blank" class="btn-topbar btn-icon-only" title="Mở trang web trực tiếp">
                 <i class="fa fa-arrow-up-right-from-square"></i>
             </a>
@@ -2430,6 +2474,15 @@
             </button>
             <button id="rail-btn-media" class="rail-btn" onclick="switchDrawerTab('media')" title="Thư viện hình ảnh (Media)">
                 <i class="fa fa-image"></i>
+            </button>
+            <button id="rail-btn-seo" class="rail-btn" onclick="switchDrawerTab('seo')" title="Tối ưu SEO Google & Cài đặt Website">
+                <i class="fa fa-magnifying-glass-chart"></i>
+            </button>
+            <button id="rail-btn-theme" class="rail-btn" onclick="switchDrawerTab('theme')" title="Kho Mẫu Ngành Nghề & Bảng Màu / Font">
+                <i class="fa fa-palette"></i>
+            </button>
+            <button id="rail-btn-history" class="rail-btn" onclick="switchDrawerTab('history')" title="Lịch sử phiên bản & Khôi phục">
+                <i class="fa fa-clock-rotate-left"></i>
             </button>
 
             <div class="rail-spacer"></div>
@@ -2499,17 +2552,29 @@
                     <button onclick="promptCreateNewPage()" class="btn-topbar" style="padding: 2px 8px; font-size: 0.72rem;">+ Tạo trang</button>
                 </div>
                 <div class="drawer-body">
-                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <div style="display: flex; flex-direction: column; gap: 0.55rem;">
                         @foreach($page->website->pages as $p)
-                            <a href="{{ route('builder.editor', $p->id) }}" style="display: flex; align-items: center; justify-content: space-between; padding: 0.65rem 0.85rem; background: var(--bg-studio-card); border: 1px solid {{ $p->id === $page->id ? 'var(--accent-cyan)' : 'var(--border-studio)' }}; border-radius: 8px; text-decoration: none; color: var(--text-main);">
-                                <div>
-                                    <div style="font-weight: 700; font-size: 0.84rem;">{{ $p->is_home ? '🏠' : '📄' }} {{ $p->title }}</div>
-                                    <div style="font-size: 0.72rem; color: var(--text-subtle);">/{{ $p->slug }}</div>
+                            <div style="padding: 0.65rem 0.75rem; background: var(--bg-studio-card); border: 1px solid {{ $p->id === $page->id ? 'var(--accent-cyan)' : 'var(--border-studio)' }}; border-radius: 8px;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                                    <a href="{{ route('builder.editor', $p->id) }}" style="text-decoration: none; color: var(--text-main); flex: 1; min-width: 0;">
+                                        <div style="font-weight: 700; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $p->is_home ? '🏠' : '📄' }} {{ $p->title }}</div>
+                                        <div style="font-size: 0.7rem; color: var(--text-subtle);">/{{ $p->slug }}</div>
+                                    </a>
+                                    @if($p->id === $page->id)
+                                        <span style="font-size: 0.66rem; color: var(--accent-cyan); font-weight: 800; flex-shrink: 0;">Đang sửa</span>
+                                    @endif
                                 </div>
-                                @if($p->id === $page->id)
-                                    <span style="font-size: 0.7rem; color: var(--accent-cyan); font-weight: 800;">Đang sửa</span>
-                                @endif
-                            </a>
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;">
+                                    <button type="button" class="pro-mini-btn" onclick="renamePagePrompt({{ $p->id }}, @json($p->title))" title="Đổi tên">✏️ Đổi tên</button>
+                                    @if(!$p->is_home)
+                                        <button type="button" class="pro-mini-btn" onclick="setHomePageAction({{ $p->id }})" title="Đặt làm Trang chủ">🏠 Trang chủ</button>
+                                    @endif
+                                    <button type="button" class="pro-mini-btn" onclick="duplicatePageAction({{ $p->id }})" title="Nhân bản trang">📄+ Nhân bản</button>
+                                    @if(!$p->is_home)
+                                        <button type="button" class="pro-mini-btn" style="color:#dc2626;" onclick="deletePageAction({{ $p->id }}, @json($p->title))" title="Xóa trang">🗑️</button>
+                                    @endif
+                                </div>
+                            </div>
                         @endforeach
                     </div>
                 </div>
@@ -2528,6 +2593,106 @@
                 </div>
                 <div class="drawer-body">
                     <div id="media-gallery-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;"></div>
+                </div>
+            </div>
+
+            {{-- TAB 6: YOAST-STYLE SEO & SETTINGS --}}
+            <div id="drawer-pane-seo" class="drawer-pane" style="display: none; flex-direction: column; height: 100%;">
+                <div class="drawer-header">
+                    <div class="drawer-title">
+                        <i class="fa fa-magnifying-glass-chart" style="color: #16a34a;"></i> <span>SEO Trang &amp; Website</span>
+                    </div>
+                    <button type="button" onclick="savePageSeoAndSettings()" class="btn-topbar" style="padding: 3px 9px; font-size: 0.72rem; background:#2563eb; color:#fff; border:none;">Lưu SEO</button>
+                </div>
+                <div class="drawer-body" style="display:flex; flex-direction:column; gap:10px;">
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px;">
+                        <div style="font-size:0.65rem; font-weight:800; color:#64748b; text-transform:uppercase; margin-bottom:4px;">Xem trước trên Google (SERP)</div>
+                        <div id="serp-preview-title" style="color:#1a0dab; font-size:0.86rem; font-weight:600; line-height:1.3;">{{ $page->meta_title ?: $page->title }}</div>
+                        <div id="serp-preview-url" style="color:#006621; font-size:0.7rem; margin:2px 0; word-break:break-all;">https://{{ $page->website->subdomain }}.muabanwebsite.io.vn</div>
+                        <div id="serp-preview-desc" style="color:#475569; font-size:0.74rem; line-height:1.4;">{{ $page->meta_description }}</div>
+                    </div>
+
+                    <div id="seo-audit-checklist" style="display:flex; flex-direction:column; gap:5px;"></div>
+
+                    <div>
+                        <label class="pro-seo-label">Tên trang hiển thị</label>
+                        <input id="seo-page-title" class="pro-seo-input" value="{{ $page->title }}" />
+                    </div>
+                    <div>
+                        <label class="pro-seo-label">Đường dẫn (Slug)</label>
+                        <input id="seo-page-slug" class="pro-seo-input" value="{{ $page->slug }}" {{ $page->is_home ? 'readonly' : '' }} />
+                    </div>
+                    <div>
+                        <div style="display:flex; justify-content:space-between;">
+                            <label class="pro-seo-label">Meta Title (SEO)</label>
+                            <span id="seo-title-count" style="font-size:0.66rem; color:#64748b;">0/60</span>
+                        </div>
+                        <input id="seo-meta-title" class="pro-seo-input" maxlength="120" value="{{ $page->meta_title }}" placeholder="VD: Dịch Vụ Thiết Kế Web Chuẩn SEO - Thương Hiệu" />
+                    </div>
+                    <div>
+                        <div style="display:flex; justify-content:space-between;">
+                            <label class="pro-seo-label">Meta Description (SEO)</label>
+                            <span id="seo-desc-count" style="font-size:0.66rem; color:#64748b;">0/160</span>
+                        </div>
+                        <textarea id="seo-meta-desc" rows="3" class="pro-seo-input" maxlength="300" placeholder="Mô tả ngắn gọn giá trị trang để thu hút click trên Google...">{{ $page->meta_description }}</textarea>
+                    </div>
+                    <div>
+                        <label class="pro-seo-label">Ảnh Chia Sẻ Mạng Xã Hội (OG Image URL)</label>
+                        <input id="seo-og-image" class="pro-seo-input" value="{{ $page->og_image_url }}" placeholder="https://.../og-banner.jpg" />
+                    </div>
+                    <label style="display:flex; align-items:center; gap:6px; font-size:0.74rem; color:#334155; cursor:pointer;">
+                        <input type="checkbox" id="seo-page-noindex" {{ $page->noindex ? 'checked' : '' }} />
+                        <span>Không cho Google lập chỉ mục trang này (noindex)</span>
+                    </label>
+
+                    <hr style="border:none; border-top:1px solid #e2e8f0; margin:4px 0;">
+                    <div style="font-size:0.72rem; font-weight:800; color:#0f172a;">Cài Đặt Chung Website</div>
+                    <div>
+                        <label class="pro-seo-label">Favicon URL</label>
+                        <input id="seo-site-favicon" class="pro-seo-input" value="{{ optional($page->website->settings)->favicon_url }}" placeholder="https://.../favicon.ico" />
+                    </div>
+                    <div>
+                        <label class="pro-seo-label">Mã Google Analytics / Pixel (&lt;head&gt;)</label>
+                        <textarea id="seo-site-ga4" rows="3" class="pro-seo-input" placeholder="<script>...</script>">{{ optional($page->website->settings)->custom_js_head }}</textarea>
+                    </div>
+                    <button type="button" onclick="savePageSeoAndSettings()" class="btn-topbar" style="width:100%; justify-content:center; padding:8px; background:#16a34a; color:#fff; border:none;">💾 Lưu Cấu Hình SEO &amp; Website</button>
+                </div>
+            </div>
+
+            {{-- TAB 7: INDUSTRY TEMPLATES & GLOBAL THEME --}}
+            <div id="drawer-pane-theme" class="drawer-pane" style="display: none; flex-direction: column; height: 100%;">
+                <div class="drawer-header">
+                    <div class="drawer-title">
+                        <i class="fa fa-palette" style="color: #7c3aed;"></i> <span>Kho Mẫu &amp; Giao Diện</span>
+                    </div>
+                </div>
+                <div class="drawer-body" style="display:flex; flex-direction:column; gap:12px;">
+                    <div>
+                        <div style="font-size:0.72rem; font-weight:800; color:#334155; text-transform:uppercase; margin-bottom:6px;">Đổi Bảng Màu Toàn Site (1 Click)</div>
+                        <div id="pro-theme-palettes" style="display:flex; flex-direction:column; gap:6px;"></div>
+                    </div>
+                    <div>
+                        <label class="pro-seo-label">Font Chữ Toàn Website (Google Fonts)</label>
+                        <select id="pro-global-font-select" class="pro-seo-input"></select>
+                    </div>
+                    <hr style="border:none; border-top:1px solid #e2e8f0; margin:2px 0;">
+                    <div>
+                        <div style="font-size:0.72rem; font-weight:800; color:#334155; text-transform:uppercase; margin-bottom:6px;">Kho 6 Mẫu Full-Page Ngành Nghề</div>
+                        <div id="pro-industry-templates-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- TAB 8: PAGE VERSION HISTORY --}}
+            <div id="drawer-pane-history" class="drawer-pane" style="display: none; flex-direction: column; height: 100%;">
+                <div class="drawer-header">
+                    <div class="drawer-title">
+                        <i class="fa fa-clock-rotate-left" style="color: #ea580c;"></i> <span>Lịch Sử Phiên Bản</span>
+                    </div>
+                    <button type="button" onclick="loadPageVersionHistory()" class="btn-topbar" style="padding: 2px 8px; font-size: 0.7rem;">↻ Tải lại</button>
+                </div>
+                <div class="drawer-body">
+                    <div id="pro-version-history-list" style="display:flex; flex-direction:column; gap:8px;"></div>
                 </div>
             </div>
         </aside>
@@ -2614,6 +2779,11 @@
                     {{-- WordPress / Elementor Auto Clean & Fix Overlaps --}}
                     <button onclick="autoFixCleanLayout()" class="btn-canvas-tool" style="background: #eff6ff; color: #2563eb; border-color: #bfdbfe; font-weight: 800; height: 28px;" title="Dọn dẹp và sửa lỗi đè khối: Đưa toàn bộ các phần tử bị trôi tọa độ về lại ngay ngắn theo bố cục chuẩn WordPress">
                         <i class="fa fa-wand-magic-sparkles"></i> <span>Căn Bố Cục</span>
+                    </button>
+
+                    {{-- Toggle Optional Structural Guide Borders (OFF by default for clean WYSIWYG editing) --}}
+                    <button id="btn-toggle-guides" onclick="toggleCanvasGuides()" class="btn-canvas-tool" style="height: 28px;" title="Bật/Tắt khung lưới cấu trúc khối (mặc định tắt để dễ nhìn và thao tác)">
+                        <i class="fa fa-border-none"></i> <span class="hide-on-compact">Khung Viền</span>
                     </button>
                 </div>
 
@@ -3228,21 +3398,31 @@
                     'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&family=Roboto:wght@300;400;500;700;900&display=swap'
                 ],
                 frameStyle: `
-                    html, body {
+                    html {
                         margin: 0 !important;
                         padding: 0 !important;
                         background: #ffffff !important;
-                        min-height: 100% !important;
+                        height: 100% !important;
                         width: 100% !important;
                         overflow-x: hidden !important;
                         overflow-y: auto !important;
+                        overscroll-behavior: contain !important;
+                        scrollbar-width: thin;
+                        scrollbar-color: #cbd5e1 transparent;
                         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
                     }
                     * {
                         box-sizing: border-box;
                     }
-                    /* Loại trừ thẻ body / wrapper để không bao giờ vẽ khung xanh quanh toàn trang */
+                    /* Body chỉ giãn theo nội dung, KHÔNG tự tạo thanh cuộn kép bên trong html */
                     body, [data-gjs-type="wrapper"] {
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        min-height: 100% !important;
+                        height: auto !important;
+                        width: 100% !important;
+                        background: #ffffff !important;
+                        overflow: visible !important;
                         outline: none !important;
                         cursor: default !important;
                     }
@@ -3250,24 +3430,26 @@
                         outline: none !important;
                         background-color: transparent !important;
                     }
-                    [data-gjs-type]:not(body):not([data-gjs-type="wrapper"]) {
-                        cursor: pointer;
-                        transition: outline 0.15s ease;
+                    /* Ẩn mặc định khung nét đứt lồng nhau kiểu cũ; chỉ hiện khi người dùng bật "Khung Viền" */
+                    body:not(.studio-show-guides) .gjs-dashed *[data-gjs-highlightable],
+                    body.gjs-dashed:not(.studio-show-guides) *[data-gjs-highlightable] {
+                        outline: none !important;
                     }
-                    [data-gjs-type]:not(body):not([data-gjs-type="wrapper"]):hover {
-                        outline: 1.5px dashed rgba(37, 99, 235, 0.45) !important;
+                    body.studio-show-guides [data-gjs-type]:not(body):not([data-gjs-type="wrapper"]) {
+                        outline: 1px dashed rgba(148, 163, 184, 0.45) !important;
                         outline-offset: -1px;
                     }
-                    [data-gjs-droppable="true"]:not(body):not([data-gjs-type="wrapper"]):hover {
-                        outline: 2px dashed #0284c7 !important;
-                        background-color: rgba(2, 132, 199, 0.02) !important;
+                    [data-gjs-type]:not(body):not([data-gjs-type="wrapper"]) {
+                        cursor: pointer;
                     }
-                    .gjs-hovered:not(body):not([data-gjs-type="wrapper"]) {
-                        outline: 2px dashed #2563eb !important;
+                    /* Chỉ highlight DUY NHẤT phần tử sâu nhất đang trỏ tới (.gjs-hovered), không dùng CSS :hover tránh 3-4 khung lồng nhau */
+                    .gjs-hovered:not(body):not([data-gjs-type="wrapper"]):not(.gjs-selected) {
+                        outline: 1.5px solid rgba(37, 99, 235, 0.48) !important;
+                        outline-offset: -1px;
                     }
                     .gjs-selected:not(body):not([data-gjs-type="wrapper"]) {
                         outline: 2px solid #2563eb !important;
-                        outline-offset: -1px;
+                        outline-offset: -2px;
                     }
                 `
             },
@@ -3279,7 +3461,7 @@
                 sectors: [
                     {
                         name: '📐 Bố Cục & Vị Trí (Layout)',
-                        open: true,
+                        open: false,
                         buildProps: ['position', 'top', 'left', 'right', 'bottom', 'z-index', 'display', 'text-align', 'flex-direction', 'justify-content', 'align-items', 'flex-wrap', 'gap'],
                         properties: [
                             {
@@ -3656,8 +3838,10 @@
                     { name: 'Mobile', width: '', widthMedia: '480px' },
                 ]
             },
-            plugins: ['gjs-blocks-basic', 'gjs-plugin-forms']
+            plugins: ['gjs-plugin-forms']
         });
+        window.editor = editor;
+        window.showStudioToast = showStudioToast;
 
         // ======================================================================
         // 3. KHỐI KÉO THẢ (BLOCKS & TEMPLATES)
@@ -4599,17 +4783,51 @@
             }
         });
 
-        // Load initial content
+        function healHeroGradientIfBlank() {
+            try {
+                const cc = editor.CssComposer;
+                ['.tpl-hero', '.th-hero'].forEach(sel => {
+                    const rule = cc.getRule(sel);
+                    if (rule) {
+                        const st = rule.getStyle() || {};
+                        const hasBg = !!(st['background'] || st['background-image'] || st['background-color']);
+                        const color = String(st['color'] || '').toLowerCase();
+                        if (!hasBg && (color.includes('fff') || color === 'white' || color === 'rgb(255, 255, 255)')) {
+                            rule.addStyle({ background: 'linear-gradient(135deg,#0f172a 0%,#1e1b4b 100%)' });
+                        }
+                    }
+                });
+
+                const heroEl = editor.getWrapper()?.find('.tpl-hero, .th-hero')?.[0];
+                if (heroEl) {
+                    const elStyle = heroEl.getStyle() || {};
+                    const hasInlineBg = !!(elStyle['background'] || elStyle['background-image'] || elStyle['background-color']);
+                    const classRule = cc.getRule('.tpl-hero') || cc.getRule('.th-hero');
+                    const crStyle = classRule ? (classRule.getStyle() || {}) : {};
+                    const hasClassBg = !!(crStyle['background'] || crStyle['background-image'] || crStyle['background-color']);
+                    if (!hasInlineBg && !hasClassBg) {
+                        if (classRule) {
+                            classRule.addStyle({ background: 'linear-gradient(135deg,#0f172a 0%,#1e1b4b 100%)' });
+                        } else {
+                            heroEl.addStyle({ background: 'linear-gradient(135deg,#0f172a 0%,#1e1b4b 100%)' });
+                        }
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // Load initial content (load CSS before components so parsed rules never wipe backgrounds)
         if (initialContent && initialContent.gjs_project) {
             editor.loadProjectData(initialContent.gjs_project);
         } else if (initialContent && initialContent.gjs_html) {
-            editor.setComponents(initialContent.gjs_html);
             if (initialContent.gjs_css) {
                 editor.setStyle(initialContent.gjs_css);
             }
+            editor.setComponents(initialContent.gjs_html);
         } else {
             editor.setComponents(prebuiltSections[0].html);
         }
+        healHeroGradientIfBlank();
 
         // ======================================================================
         // 4. STYLE NORMALIZATION & COMPONENT SELECTION HANDLERS
@@ -4828,18 +5046,18 @@
                 }
             ];
 
-            // Inline edit for text elements
+            // Inline edit for text elements via GrapesJS native RTE
             if (['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'P', 'SPAN', 'A', 'BUTTON'].includes(tagRaw)) {
                 toolbarItems.splice(1, 0, {
-                    attributes: { class: 'fa fa-pencil-alt', title: 'Sửa chữ trực tiếp (Nhấp để gõ)' },
+                    attributes: { class: 'fa fa-pencil-alt', title: 'Sửa chữ trực tiếp (Hoặc nhấp đúp vào chữ)' },
                     command: (ed) => {
                         const comp = ed.getSelected();
                         if (comp) {
                             try {
-                                const el = comp.getEl();
-                                if (el) {
-                                    el.contentEditable = 'true';
-                                    el.focus();
+                                if (comp.view && typeof comp.view.onActive === 'function') {
+                                    comp.view.onActive();
+                                } else {
+                                    comp.trigger('active');
                                 }
                             } catch(e) {}
                         }
@@ -5529,8 +5747,26 @@
         function updateViewportTransform() {
             const viewport = document.getElementById('canvas-viewport');
             if (!viewport) return;
+            if (panX === 0 && panY === 0 && currentZoom === 100) {
+                viewport.style.transform = 'none';
+                return;
+            }
             // Áp dụng Pan X, Y và Zoom đồng bộ
             viewport.style.transform = `translate(${panX}px, ${panY}px) scale(${currentZoom / 100})`;
+        }
+
+        function scrollCanvasIframe(deltaY) {
+            try {
+                const frame = editor.Canvas.getFrameEl();
+                if (!frame) return;
+                const doc = frame.contentDocument;
+                const scroller = doc ? (doc.scrollingElement || doc.documentElement) : null;
+                if (scroller) {
+                    scroller.scrollTop += deltaY;
+                } else if (frame.contentWindow) {
+                    frame.contentWindow.scrollBy(0, deltaY);
+                }
+            } catch (err) {}
         }
 
         function setZoom(zoom) {
@@ -5538,11 +5774,6 @@
             const badge = document.getElementById('zoom-text') || document.getElementById('zoom-level-badge');
             if (badge) badge.innerText = currentZoom + '%';
             updateViewportTransform();
-            try {
-                if (typeof editor !== 'undefined' && editor.Canvas && editor.Canvas.setZoom) {
-                    editor.Canvas.setZoom(currentZoom);
-                }
-            } catch (err) {}
         }
 
         function changeZoom(delta) {
@@ -5711,26 +5942,24 @@
             endPan();
         });
 
-        // Mouse Wheel on Stage
+        // Mouse Wheel on Stage: Forward normal scroll into the website iframe, pan ONLY in Pan/Space mode
         stageEl.addEventListener('wheel', (e) => {
             if (e.ctrlKey) {
                 e.preventDefault();
                 const delta = e.deltaY < 0 ? 8 : -8;
                 changeZoom(delta);
-            } else if (e.shiftKey) {
-                e.preventDefault();
-                panX -= e.deltaY;
-                updateViewportTransform();
             } else if (isPanModeActive || isSpacePressed) {
                 e.preventDefault();
-                panY -= e.deltaY;
-                panX -= e.deltaX;
+                if (e.shiftKey) {
+                    panX -= e.deltaY;
+                } else {
+                    panY -= e.deltaY;
+                    panX -= e.deltaX;
+                }
                 updateViewportTransform();
             } else {
-                // Cuộn chuột trên nền sân khấu canvas tự động Pan Y (Lên / Xuống)
                 e.preventDefault();
-                panY -= e.deltaY;
-                updateViewportTransform();
+                scrollCanvasIframe(e.deltaY);
             }
         }, { passive: false });
 
@@ -5740,6 +5969,8 @@
                 const frame = editor.Canvas.getFrameEl();
                 if (!frame || !frame.contentDocument) return;
                 const doc = frame.contentDocument;
+                if (doc.__thWheelBound) return;
+                doc.__thWheelBound = true;
 
                 // Wheel inside iframe
                 doc.addEventListener('wheel', (e) => {
@@ -5747,19 +5978,20 @@
                         e.preventDefault();
                         e.stopPropagation();
                         changeZoom(e.deltaY < 0 ? 8 : -8);
-                    } else if (e.shiftKey) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        panX -= e.deltaY;
-                        updateViewportTransform();
                     } else if (isPanModeActive || isSpacePressed) {
                         e.preventDefault();
                         e.stopPropagation();
-                        panY -= e.deltaY;
-                        panX -= e.deltaX;
+                        if (e.shiftKey) {
+                            panX -= e.deltaY;
+                        } else {
+                            panY -= e.deltaY;
+                            panX -= e.deltaX;
+                        }
                         updateViewportTransform();
+                    } else {
+                        // Ngăn scroll thoát ra ngoài container bọc Canvas khi chạm đầu/cuối trang web
+                        e.stopPropagation();
                     }
-                    // Mặc định: Cho phép cuộn trang web mượt mà tự nhiên không bị chặn
                 }, { passive: false });
 
                 // Middle Click or Space drag inside iframe
@@ -5839,7 +6071,25 @@
             }
         }
 
+        window.toggleCanvasGuides = function () {
+            try {
+                const frame = editor.Canvas.getFrameEl();
+                const doc = frame ? frame.contentDocument : null;
+                const body = doc ? doc.body : null;
+                const btn = document.getElementById('btn-toggle-guides');
+                if (!body) return;
+                const on = body.classList.toggle('studio-show-guides');
+                if (btn) btn.classList.toggle('active', on);
+            } catch (e) {}
+        };
+
+        editor.on('canvas:frame:load', () => {
+            bindIframePanAndZoom();
+        });
+
         editor.on('load', () => {
+            try { editor.stopCommand('sw-visibility'); } catch (err) {}
+            healHeroGradientIfBlank();
             bindIframePanAndZoom();
             initStudioColorPopover();
             setTimeout(updateAllColorFieldSwatches, 300);
@@ -5860,20 +6110,26 @@
                     const doc = frame.contentDocument;
                     const style = doc.createElement('style');
                     style.innerHTML = `
-                        html, body {
+                        html {
                             margin: 0 !important;
                             padding: 0 !important;
                             background: #ffffff !important;
-                            min-height: 100% !important;
+                            height: 100% !important;
                             width: 100% !important;
                             overflow-x: hidden !important;
                             overflow-y: auto !important;
+                            overscroll-behavior: contain !important;
                             scrollbar-width: thin;
                             scrollbar-color: #cbd5e1 transparent;
                         }
                         body, [data-gjs-type="wrapper"] {
-                            overflow-y: auto !important;
-                            overflow-x: hidden !important;
+                            margin: 0 !important;
+                            padding: 0 !important;
+                            min-height: 100% !important;
+                            height: auto !important;
+                            width: 100% !important;
+                            background: #ffffff !important;
+                            overflow: visible !important;
                             outline: none !important;
                         }
                         body:hover, [data-gjs-type="wrapper"]:hover {
@@ -5890,10 +6146,17 @@
                         .gjs-selected:not(body):not([data-gjs-type="wrapper"]) {
                             outline: 2px solid #2563eb !important;
                             outline-offset: -2px !important;
-                            cursor: grab !important;
                         }
-                        .gjs-selected:active {
-                            cursor: grabbing !important;
+                        .gjs-selected:is(h1, h2, h3, h4, h5, h6, p, span, a, li, button, label) {
+                            cursor: text !important;
+                        }
+                        body:not(.studio-show-guides) .gjs-dashed *[data-gjs-highlightable],
+                        body.gjs-dashed:not(.studio-show-guides) *[data-gjs-highlightable] {
+                            outline: none !important;
+                        }
+                        body.studio-show-guides [data-gjs-type]:not(body):not([data-gjs-type="wrapper"]) {
+                            outline: 1px dashed rgba(148, 163, 184, 0.45) !important;
+                            outline-offset: -1px !important;
                         }
                         ::-webkit-scrollbar { width: 6px; }
                         ::-webkit-scrollbar-track { background: transparent; }
@@ -6095,6 +6358,7 @@
             if (targetPane) targetPane.style.display = 'flex';
 
             if (tab === 'media') loadMediaAssets();
+            if (tab === 'history' && typeof window.loadPageVersionHistory === 'function') window.loadPageVersionHistory();
             setTimeout(() => editor.refresh(), 200);
         }
 
@@ -6378,6 +6642,21 @@
 
         // Apply initial language
         applyI18nTexts(currentLocale);
+
+        window.__BUILDER_CTX__ = {
+            pageId: {{ $page->id }},
+            websiteId: {{ $page->website->id }},
+            websiteName: @json($page->website->name),
+            subdomain: @json($page->website->subdomain),
+            primaryDomain: @json(optional($page->website->domains->firstWhere('status', 'active'))->domain),
+            pageTitle: @json($page->title),
+            pageSlug: @json($page->slug),
+            customCss: @json(optional($page->website->settings)->custom_css),
+            csrfToken: '{{ csrf_token() }}',
+            templates: @json($templates ?? []),
+        };
     </script>
+    <script src="{{ asset('js/builder-templates.js') }}"></script>
+    <script src="{{ asset('js/builder-enhancements.js') }}"></script>
 </body>
 </html>

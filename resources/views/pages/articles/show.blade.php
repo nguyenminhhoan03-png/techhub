@@ -6,7 +6,12 @@
 @section('canonical_url', url('/articles/' . $article->slug))
 @section('meta_keywords', ($article->category?->name ?? 'Technology') . ', TechHub, ' . ($article->meta_title ?: $article->title))
 @section('og_type', 'article')
-@section('og_image', $article->featured_image_url ?: asset('images/techhub-og.png'))
+@php
+    $absoluteOgImage = $article->featured_image_url
+        ? (str_starts_with($article->featured_image_url, 'http') ? $article->featured_image_url : url($article->featured_image_url))
+        : url('/images/techhub-og.png');
+@endphp
+@section('og_image', $absoluteOgImage)
 
 @section('head_extra')
 {{-- Article publish/modified time for social/Google --}}
@@ -34,7 +39,7 @@
   "url": "{{ url('/articles/' . $article->slug) }}",
   "image": {
     "@type": "ImageObject",
-    "url": "{{ $article->featured_image_url ?: url('/images/techhub-og.png') }}",
+    "url": "{{ $absoluteOgImage }}",
     "width": 1200,
     "height": 630
   },

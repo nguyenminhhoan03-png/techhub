@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Application\Ai\Services\GeminiContentGenerator;
+use Application\Article\Services\ArticleCoverImageService;
 use Application\Crawler\Services\WebArticleCrawler;
 use Application\Crawler\Jobs\ProcessAiCrawlAndRewriteJob;
 use Illuminate\Support\Facades\Cache;
@@ -52,8 +53,11 @@ class AdminAiCrawlerController
     /**
      * Senior Real-Time Action: Generate comparison review from ANY 2 device names (Live LLM + Specs AI).
      */
-    public function generateFromSpecs(Request $request, GeminiContentGenerator $aiService): JsonResponse
-    {
+    public function generateFromSpecs(
+        Request $request,
+        GeminiContentGenerator $aiService,
+        ArticleCoverImageService $coverService,
+    ): JsonResponse {
         $startTime = hrtime(true);
         $validated = $request->validate([
             'name_a' => ['nullable', 'string', 'max:255'],
@@ -134,6 +138,13 @@ class AdminAiCrawlerController
             'key_highlight' => $generated['pros_b'][0] ?? 'P/P cạnh tranh',
         ]);
 
+        $coverUrl = $coverService->generateCoverPng(
+            title: (string) $generated['title'],
+            slug: (string) $generated['slug'],
+            categoryTag: 'So Sánh Phần Cứng',
+        );
+        $generated['featured_image_url'] = $coverUrl;
+
         // Record job in history
         $job = AiContentJob::query()->create([
             'job_type' => 'vs_specs_generator',
@@ -143,6 +154,7 @@ class AdminAiCrawlerController
                 'title' => $generated['title'],
                 'slug' => $generated['slug'],
                 'excerpt' => $generated['excerpt'],
+                'featured_image_url' => $coverUrl,
                 'faqs' => $generated['faqs'],
                 'pros_a' => $generated['pros_a'],
                 'pros_b' => $generated['pros_b'],
@@ -269,7 +281,7 @@ class AdminAiCrawlerController
     /**
      * Save generated AI article directly to database as published or draft.
      */
-    public function saveArticle(Request $request): RedirectResponse
+    public function saveArticle(Request $request, ArticleCoverImageService $coverService): RedirectResponse
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
@@ -277,7 +289,7 @@ class AdminAiCrawlerController
             'type' => ['required', 'string', 'in:comparison,review,buying_guide,news,article'],
             'excerpt' => ['required', 'string', 'max:500'],
             'content_markdown' => ['required', 'string'],
-            'featured_image_url' => ['nullable', 'url', 'max:500'],
+            'featured_image_url' => ['nullable', 'string', 'max:500'],
             'status' => ['required', 'in:draft,published'],
             'job_id' => ['nullable', 'exists:ai_content_jobs,id'],
             'faqs_json' => ['nullable', 'string'],
@@ -288,6 +300,12 @@ class AdminAiCrawlerController
         if ($count > 0) {
             $slug .= '-' . ($count + 1);
         }
+
+        $featuredImageUrl = $coverService->ensureFeaturedImage(
+            title: (string) $validated['title'],
+            slug: $slug,
+            crawledUrl: $validated['featured_image_url'] ?? null,
+        );
 
         $schemaMarkup = null;
         if (! empty($validated['faqs_json'])) {
@@ -308,7 +326,7 @@ class AdminAiCrawlerController
             }
         }
 
-        DB::transaction(function () use ($validated, $slug, $schemaMarkup): void {
+        DB::transaction(function () use ($validated, $slug, $schemaMarkup, $featuredImageUrl): void {
             $article = Article::query()->create([
                 'author_id' => Auth::id() ?? 1,
                 'category_id' => $validated['category_id'],
@@ -318,7 +336,7 @@ class AdminAiCrawlerController
                 'excerpt' => $validated['excerpt'],
                 'content_markdown' => $validated['content_markdown'],
                 'content_html' => Str::markdown($validated['content_markdown']),
-                'featured_image_url' => $validated['featured_image_url'],
+                'featured_image_url' => $featuredImageUrl,
                 'meta_title' => $validated['title'] . ' — TechHub Review',
                 'meta_description' => $validated['excerpt'],
                 'schema_markup' => $schemaMarkup,

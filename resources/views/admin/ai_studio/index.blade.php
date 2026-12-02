@@ -240,7 +240,7 @@
 
             <div class="form-group">
                 <label class="form-label">Ảnh đại diện (Featured Image URL)</label>
-                <input type="url" id="gen-image" name="featured_image_url" class="form-control" placeholder="https://images.unsplash.com/photo-...">
+                <input type="text" id="gen-image" name="featured_image_url" class="form-control" placeholder="/images/articles/demo.png hoặc https://...">
             </div>
 
             <div class="form-group">
