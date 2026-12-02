@@ -2,7 +2,7 @@
 
 @section('meta_title', 'Thiết Kế Website, Code Tool & Hỗ Trợ Đồ Án CNTT | TechHub')
 @section('meta_description', 'Nhận thiết kế website chuẩn SEO, web app Laravel/React, lập trình tool tự động hóa Python và tư vấn kỹ thuật 1-1, fix bug, xây dựng dự án mẫu đồ án CNTT.')
-@section('meta_keywords', 'thiết kế website theo yêu cầu, lập trình tool python, làm web app laravel, tư vấn đồ án cntt, fix bug code 1-1, deploy vps, techhub')
+@section('meta_keywords', 'thiết kế website theo yêu cầu, lập trình tool python, laravel, nodejs nestjs, java spring boot, c# .net, react nextjs, flutter, wordpress, tư vấn đồ án cntt, deploy vps, techhub')
 @section('og_type', 'website')
 @section('og_image', asset('images/techhub-og.png'))
 @section('canonical_url', route('services.index'))
@@ -160,7 +160,7 @@
                 </p>
 
                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
-                    @foreach(['Laravel / PHP', 'Python / AI', 'React / Vue', 'MySQL / Docker', 'Deploy VPS'] as $stack)
+                    @foreach(['Laravel / PHP', 'Node.js / NestJS', 'Python / FastAPI / AI', 'Java / Spring Boot', 'C# / .NET', 'React / Next.js / Vue', 'Flutter / React Native', 'WordPress', 'MySQL / PostgreSQL / MongoDB', 'Docker / VPS'] as $stack)
                         <span style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); color: #f8fafc; font-size: 0.76rem; font-weight: 700; padding: 0.25rem 0.65rem; border-radius: 6px;">
                             {{ $stack }}
                         </span>
@@ -206,7 +206,7 @@
                         Thiết Kế Website Theo Yêu Cầu
                     </h3>
                     <p style="font-size: 0.88rem; color: var(--text-sub); line-height: 1.65; margin-bottom: 1rem;">
-                        Landing page, website giới thiệu doanh nghiệp, web bán hàng, hệ thống quản trị nội bộ chuẩn SEO với Laravel, PHP, React hoặc Vue.
+                        Landing page, website doanh nghiệp, web bán hàng và Web App Fullstack với Laravel, Node.js/NestJS, Java Spring Boot, C# .NET, React/Next.js, Vue hoặc WordPress.
                     </p>
                     <ul style="margin: 0 0 1.25rem; padding-left: 1.15rem; font-size: 0.84rem; color: var(--text-sub); line-height: 1.7;">
                         <li>Giao diện chuẩn mobile, tối ưu tốc độ tải trang</li>
@@ -236,7 +236,7 @@
                         Lập Trình Tool, Automation &amp; REST API
                     </h3>
                     <p style="font-size: 0.88rem; color: var(--text-sub); line-height: 1.65; margin-bottom: 1rem;">
-                        Phát triển phần mềm desktop Python, xử lý dữ liệu hàng loạt, tích hợp AI/FFmpeg và kết nối API chính thức phục vụ vận hành hợp pháp.
+                        Phát triển phần mềm desktop Python/C#, backend FastAPI/Node.js, xử lý dữ liệu/FFmpeg, tích hợp AI và kết nối REST API chính thức phục vụ vận hành hợp pháp.
                     </p>
                     <ul style="margin: 0 0 1.25rem; padding-left: 1.15rem; font-size: 0.84rem; color: var(--text-sub); line-height: 1.7;">
                         <li>Tool desktop giao diện dễ dùng trên Windows</li>
@@ -266,7 +266,7 @@
                         Tư Vấn Kỹ Thuật &amp; Dự Án Mẫu Đồ Án CNTT
                     </h3>
                     <p style="font-size: 0.88rem; color: var(--text-sub); line-height: 1.65; margin-bottom: 1rem;">
-                        Hỗ trợ kỹ thuật 1-1 cho sinh viên và người học lập trình: sửa bug, thiết kế CSDL, xây dựng prototype tham khảo, deploy live demo và giải thích source code.
+                        Hỗ trợ kỹ thuật 1-1 cho đồ án Web, App Mobile (Flutter/React Native) &amp; Backend (Laravel, Node.js, Java, .NET, Python): sửa bug, thiết kế MySQL/PostgreSQL/MongoDB và giải thích code.
                     </p>
                     <ul style="margin: 0 0 1.25rem; padding-left: 1.15rem; font-size: 0.84rem; color: var(--text-sub); line-height: 1.7;">
                         <li>Review kiến trúc, chuẩn hóa ERD và REST API</li>
@@ -495,7 +495,7 @@
                     <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">
                         Mô tả yêu cầu, công nghệ &amp; thời gian dự kiến <span style="color: #ef4444;">*</span>
                     </label>
-                    <textarea name="message" rows="4" required placeholder="Mô tả các chức năng cần có, tech stack (Laravel/Python/React...), tình trạng code hiện tại (nếu cần debug) hoặc deadline mong muốn (tối thiểu 10 ký tự)..."
+                    <textarea name="message" rows="4" required placeholder="Mô tả các chức năng cần có, tech stack (Laravel, Node.js, Java, .NET, Python, React/Next.js, Flutter...), tình trạng code hiện tại (nếu cần debug) hoặc deadline mong muốn (tối thiểu 10 ký tự)..."
                               style="width: 100%; padding: 0.75rem 0.85rem; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); color: var(--text-main); font-size: 0.9rem;">{{ old('message') }}</textarea>
                 </div>
 

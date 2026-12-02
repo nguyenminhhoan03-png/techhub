@@ -202,8 +202,8 @@
                     </h2>
                     <p style="font-size: 0.94rem; color: var(--text-sub); line-height: 1.65; margin: 0;">
                         {{ $isEn
-                            ? 'Fullstack SEO websites, Python automation tools, REST APIs, and 1-1 technical mentoring, debugging & reference prototypes deployed cleanly on VPS.'
-                            : 'Thiết kế website chuẩn SEO, lập trình tool Python/API theo nghiệp vụ riêng và tư vấn kỹ thuật 1-1, fix bug, xây dựng dự án mẫu đồ án CNTT chạy thực tế trên VPS.' }}
+                            ? 'Fullstack SEO websites & mobile/web apps (Laravel, Node.js, Java, .NET, React/Next.js, Flutter), Python tools, and 1-1 IT project mentoring deployed cleanly on VPS.'
+                            : 'Thiết kế website & web/mobile app (Laravel, Node.js, Java, .NET, React/Next.js, Flutter), lập trình tool Python/API và tư vấn hỗ trợ đồ án CNTT 1-1 chạy thực tế trên VPS.' }}
                     </p>
                 </div>
                 <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
@@ -225,8 +225,8 @@
                     <h3 class="card-title">{{ $isEn ? 'Custom Website Design' : 'Thiết Kế Website Theo Yêu Cầu' }}</h3>
                     <p class="card-desc">
                         {{ $isEn
-                            ? 'SEO landing pages, e-commerce stores & admin dashboards built with Laravel, PHP 8.3, React & Docker.'
-                            : 'Landing page, web bán hàng, hệ thống quản trị Laravel, PHP 8.3, React/Vue chuẩn SEO & deploy VPS.' }}
+                            ? 'SEO landing pages, e-commerce stores & admin dashboards built with Laravel, Node.js, Java, .NET, React/Next.js & WordPress.'
+                            : 'Landing page, web bán hàng, hệ thống quản trị Laravel, Node.js, Java, .NET, Next.js/Vue & WordPress chuẩn SEO.' }}
                     </p>
                     <div class="card-footer" style="margin-top: auto;">
                         <span style="font-weight: 800; color: #10b981;">{{ $isEn ? 'From 1.000.000₫' : 'Từ 1.000.000₫' }}</span>
@@ -259,8 +259,8 @@
                     <h3 class="card-title">{{ $isEn ? 'IT Project Mentoring & Prototype' : 'Tư Vấn Kỹ Thuật & Dự Án Mẫu Đồ Án CNTT' }}</h3>
                     <p class="card-desc">
                         {{ $isEn
-                            ? '1-1 debugging, ERD database design, reference prototype development & code walkthroughs.'
-                            : 'Hỗ trợ 1-1: sửa bug, thiết kế CSDL ERD, dựng prototype tham khảo & giải thích chi tiết luồng code.' }}
+                            ? '1-1 debugging, ERD design (MySQL/PostgreSQL/MongoDB), Web & Flutter prototypes & code walkthroughs.'
+                            : 'Hỗ trợ 1-1 Web & Mobile (Flutter): sửa bug, thiết kế MySQL/PostgreSQL/MongoDB, dựng prototype & giải thích code.' }}
                     </p>
                     <div class="card-footer" style="margin-top: auto;">
                         <span style="font-weight: 800; color: #10b981;">{{ $isEn ? 'From 500.000₫' : 'Từ 500.000₫' }}</span>

@@ -182,6 +182,10 @@ it('renders custom services page cleanly with legal mentoring framing and seeded
         ->assertSee('images/techhub-og.png')
         ->assertSee('Nhận Thiết Kế Website, Web App & Lập Trình Tool Theo Yêu Cầu')
         ->assertSee('Tư Vấn Kỹ Thuật, Fix Bug & Xây Dựng Dự Án Mẫu Đồ Án CNTT')
+        ->assertSee('Node.js / NestJS')
+        ->assertSee('Java / Spring Boot')
+        ->assertSee('C# / .NET')
+        ->assertSee('Flutter / React Native')
         ->assertDontSee('hreflang="en"', false)
         ->assertDontSee('nộp thay')
         ->assertDontSee('làm giả con dấu');
