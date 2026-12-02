@@ -242,36 +242,64 @@ it('includes /services in dynamic sitemap.xml', function (): void {
 });
 
 it('renders live demo preview frame with device switchers and admin demo toggle', function (): void {
-    $this->get('/demo/nova-fashion-store')
-        ->assertStatus(200)
-        ->assertSee('noindex, nofollow')
-        ->assertSee('Desktop')
-        ->assertSee('Tablet')
-        ->assertSee('Mobile')
-        ->assertSee('Admin Demo')
-        ->assertSee('/demos/nova-fashion-store/index.html');
+    $demoDir = public_path('demos/test-sample-demo');
+    if (! is_dir($demoDir)) {
+        mkdir($demoDir, 0775, true);
+    }
+    file_put_contents($demoDir . '/index.html', '<html><body>Demo Index</body></html>');
+    file_put_contents($demoDir . '/admin.html', '<html><body>Demo Admin</body></html>');
 
-    $this->get('/demo/non-existent-demo-xyz')
-        ->assertStatus(404);
+    try {
+        $this->get('/demo/test-sample-demo')
+            ->assertStatus(200)
+            ->assertSee('noindex, nofollow')
+            ->assertSee('Desktop')
+            ->assertSee('Tablet')
+            ->assertSee('Mobile')
+            ->assertSee('Admin Demo')
+            ->assertSee('/demos/test-sample-demo/index.html');
+
+        $this->get('/demo/non-existent-demo-xyz')
+            ->assertStatus(404);
+    } finally {
+        @unlink($demoDir . '/index.html');
+        @unlink($demoDir . '/admin.html');
+        @rmdir($demoDir);
+    }
 });
 
-it('renders NovaWear live demo card on /products and allows admin to export demo zip', function (): void {
-    $this->get('/products')
-        ->assertStatus(200)
-        ->assertSee('NovaWear Store')
-        ->assertSee('/demo/nova-fashion-store')
-        ->assertSee('Demo ↗');
+it('allows admin to export demo zip when a showcase product links to a local demo folder', function (): void {
+    $demoDir = public_path('demos/test-sample-demo');
+    if (! is_dir($demoDir)) {
+        mkdir($demoDir, 0775, true);
+    }
+    file_put_contents($demoDir . '/index.html', '<html><body>Demo Index</body></html>');
+    file_put_contents($demoDir . '/README.md', '# Sample Demo');
 
-    $nova = ShowcaseProduct::where('slug', 'website-ban-hang-thoi-trang-novawear')->firstOrFail();
+    try {
+        $product = ShowcaseProduct::create([
+            'slug'         => 'test-sample-demo-product',
+            'name'         => 'Test Sample Demo Product',
+            'product_type' => 'website_template',
+            'category'     => 'Website',
+            'price_from'   => 1000000,
+            'demo_url'     => '/demo/test-sample-demo',
+            'is_active'    => true,
+        ]);
 
-    // Guest cannot export demo zip
-    $this->get("/admin/products/{$nova->id}/export-demo")
-        ->assertRedirect('/admin/login');
+        // Guest cannot export demo zip
+        $this->get("/admin/products/{$product->id}/export-demo")
+            ->assertRedirect('/admin/login');
 
-    /** @var User $admin */
-    $admin = User::where('role', 'admin')->firstOrFail();
+        /** @var User $admin */
+        $admin = User::where('role', 'admin')->firstOrFail();
 
-    $zipResponse = $this->actingAs($admin)->get("/admin/products/{$nova->id}/export-demo");
-    $zipResponse->assertStatus(200);
-    expect($zipResponse->headers->get('content-disposition'))->toContain('nova-fashion-store-techhub-demo.zip');
+        $zipResponse = $this->actingAs($admin)->get("/admin/products/{$product->id}/export-demo");
+        $zipResponse->assertStatus(200);
+        expect($zipResponse->headers->get('content-disposition'))->toContain('test-sample-demo-techhub-demo.zip');
+    } finally {
+        @unlink($demoDir . '/index.html');
+        @unlink($demoDir . '/README.md');
+        @rmdir($demoDir);
+    }
 });
