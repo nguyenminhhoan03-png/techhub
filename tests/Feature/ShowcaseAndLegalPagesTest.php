@@ -240,3 +240,38 @@ it('includes /services in dynamic sitemap.xml', function (): void {
         ->assertStatus(200)
         ->assertSee('/services');
 });
+
+it('renders live demo preview frame with device switchers and admin demo toggle', function (): void {
+    $this->get('/demo/nova-fashion-store')
+        ->assertStatus(200)
+        ->assertSee('noindex, nofollow')
+        ->assertSee('Desktop')
+        ->assertSee('Tablet')
+        ->assertSee('Mobile')
+        ->assertSee('Admin Demo')
+        ->assertSee('/demos/nova-fashion-store/index.html');
+
+    $this->get('/demo/non-existent-demo-xyz')
+        ->assertStatus(404);
+});
+
+it('renders NovaWear live demo card on /products and allows admin to export demo zip', function (): void {
+    $this->get('/products')
+        ->assertStatus(200)
+        ->assertSee('NovaWear Store')
+        ->assertSee('/demo/nova-fashion-store')
+        ->assertSee('Demo ↗');
+
+    $nova = ShowcaseProduct::where('slug', 'website-ban-hang-thoi-trang-novawear')->firstOrFail();
+
+    // Guest cannot export demo zip
+    $this->get("/admin/products/{$nova->id}/export-demo")
+        ->assertRedirect('/admin/login');
+
+    /** @var User $admin */
+    $admin = User::where('role', 'admin')->firstOrFail();
+
+    $zipResponse = $this->actingAs($admin)->get("/admin/products/{$nova->id}/export-demo");
+    $zipResponse->assertStatus(200);
+    expect($zipResponse->headers->get('content-disposition'))->toContain('nova-fashion-store-techhub-demo.zip');
+});

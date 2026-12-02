@@ -53,6 +53,7 @@ Route::controller(\Presentation\Http\Controllers\Web\DealController::class)->gro
 Route::controller(\Presentation\Http\Controllers\Web\ShowcaseController::class)->group(function (): void {
     Route::get('/products', 'index')->name('products.index');
     Route::get('/services', 'services')->name('services.index');
+    Route::get('/demo/{slug}', 'demo')->where('slug', '[a-z0-9\-]+')->name('demos.show');
     Route::post('/products/inquiries', 'storeInquiry')->middleware('throttle:10,1')->name('products.inquiries.store');
     Route::get('/products/{slug}', 'show')->name('products.show');
 });

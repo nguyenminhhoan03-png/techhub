@@ -54,6 +54,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::get('/create', [AdminShowcaseProductController::class, 'create'])->name('create');
             Route::post('/', [AdminShowcaseProductController::class, 'store'])->name('store');
             Route::get('/{id}/edit', [AdminShowcaseProductController::class, 'edit'])->name('edit');
+            Route::get('/{id}/export-demo', [AdminShowcaseProductController::class, 'exportDemo'])->name('export_demo');
             Route::put('/{id}', [AdminShowcaseProductController::class, 'update'])->name('update');
             Route::post('/{id}/toggle', [AdminShowcaseProductController::class, 'toggle'])->name('toggle');
             Route::delete('/{id}', [AdminShowcaseProductController::class, 'destroy'])->name('destroy');

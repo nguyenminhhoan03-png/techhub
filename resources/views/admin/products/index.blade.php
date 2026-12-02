@@ -81,6 +81,9 @@
                         </td>
                         <td style="padding: 0.9rem 1rem; text-align: right;">
                             <div style="display: flex; gap: 0.4rem; justify-content: flex-end;">
+                                @if($product->local_demo_slug)
+                                    <a href="{{ route('admin.products.export_demo', $product->id) }}" class="btn btn-secondary btn-sm" title="Đóng gói & tải ZIP mẫu demo">📦 ZIP</a>
+                                @endif
                                 <a href="{{ route('products.show', $product->slug) }}" target="_blank" class="btn btn-secondary btn-sm">↗</a>
                                 <a href="{{ route('admin.products.edit', $product->id) }}" class="btn btn-secondary btn-sm">✏️ Sửa</a>
                                 <form action="{{ route('admin.products.destroy', $product->id) }}" method="POST" onsubmit="return confirm('Xóa sản phẩm này?');">

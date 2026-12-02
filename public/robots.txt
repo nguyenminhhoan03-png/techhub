@@ -6,6 +6,8 @@ Disallow: /api/
 Disallow: /storage/logs/
 Disallow: /storage/framework/
 Disallow: /_debugbar/
+Disallow: /demos/
+Disallow: /demo/
 
 # Allow AI search crawlers (AEO — AI Engine Optimization)
 User-agent: GPTBot

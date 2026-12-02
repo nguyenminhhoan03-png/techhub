@@ -96,6 +96,31 @@ final class ShowcaseController
         ]);
     }
 
+    public function demo(string $slug): View
+    {
+        if (preg_match('/^[a-z0-9\-]+$/', $slug) !== 1 || ! is_file(public_path("demos/{$slug}/index.html"))) {
+            abort(404);
+        }
+
+        $product = ShowcaseProduct::query()
+            ->where('is_active', true)
+            ->where(function ($q) use ($slug): void {
+                $q->where('slug', $slug)
+                    ->orWhere('demo_url', "/demo/{$slug}")
+                    ->orWhere('demo_url', "/demos/{$slug}")
+                    ->orWhere('demo_url', "/demos/{$slug}/");
+            })
+            ->first();
+
+        $hasAdminDemo = is_file(public_path("demos/{$slug}/admin.html"));
+
+        return view('pages.demos.preview', [
+            'slug'         => $slug,
+            'product'      => $product,
+            'hasAdminDemo' => $hasAdminDemo,
+        ]);
+    }
+
     public function storeInquiry(Request $request): RedirectResponse
     {
         // Honeypot anti-spam check: silently succeed without saving

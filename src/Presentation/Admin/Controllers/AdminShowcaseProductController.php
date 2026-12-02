@@ -11,6 +11,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Presentation\Controller;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use ZipArchive;
 
 class AdminShowcaseProductController extends Controller
 {
@@ -107,6 +111,60 @@ class AdminShowcaseProductController extends Controller
             ->with('success', "Đã xóa sản phẩm [{$product->name}].");
     }
 
+    public function exportDemo(int $id): BinaryFileResponse
+    {
+        /** @var ShowcaseProduct $product */
+        $product = ShowcaseProduct::findOrFail($id);
+        $slug = $product->local_demo_slug;
+
+        if ($slug === null) {
+            abort(404, 'Sản phẩm này chưa gắn thư mục demo nội bộ.');
+        }
+
+        $demoDir = public_path("demos/{$slug}");
+        if (! is_dir($demoDir)) {
+            abort(404, 'Không tìm thấy thư mục demo.');
+        }
+
+        $tmpDir = storage_path('app/tmp');
+        if (! is_dir($tmpDir)) {
+            mkdir($tmpDir, 0775, true);
+        }
+
+        $zipPath = "{$tmpDir}/{$slug}-techhub-demo.zip";
+        if (is_file($zipPath)) {
+            @unlink($zipPath);
+        }
+
+        $zip = new ZipArchive();
+        if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            abort(500, 'Không thể khởi tạo tệp nén ZIP.');
+        }
+
+        $realBase = realpath($demoDir) ?: $demoDir;
+        $normalizedBase = rtrim(str_replace('\\', '/', $realBase), '/');
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($realBase, RecursiveDirectoryIterator::SKIP_DOTS)
+        );
+
+        foreach ($iterator as $fileInfo) {
+            if (! $fileInfo->isFile()) {
+                continue;
+            }
+            $filePath = $fileInfo->getRealPath();
+            if ($filePath === false) {
+                continue;
+            }
+            $normalizedFile = str_replace('\\', '/', $filePath);
+            $relative = ltrim(substr($normalizedFile, strlen($normalizedBase)), '/');
+            $zip->addFile($filePath, "{$slug}/{$relative}");
+        }
+
+        $zip->close();
+
+        return response()->download($zipPath, "{$slug}-techhub-demo.zip")->deleteFileAfterSend(true);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -122,7 +180,7 @@ class AdminShowcaseProductController extends Controller
             'features_raw'         => ['nullable', 'string', 'max:3000'],
             'price_from'           => ['required', 'numeric', 'min:0'],
             'pricing_note'         => ['nullable', 'string', 'max:150'],
-            'demo_url'             => ['nullable', 'url', 'max:600'],
+            'demo_url'             => ['nullable', 'string', 'max:600'],
             'video_url'            => ['nullable', 'url', 'max:600'],
             'thumbnail_url'        => ['nullable', 'string', 'max:600'],
             'license_terms'        => ['nullable', 'string', 'max:2000'],

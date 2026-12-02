@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>NovaWear Studio — Demo Shop Thời Trang Hiện Đại</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+  <div class="promo-bar">
+    🔥 Khai trương bộ sưu tập mới — Nhập mã <code>NOVA10</code> để giảm ngay <strong>10%</strong> toàn bộ giỏ hàng • Miễn phí vận chuyển đơn từ 499.000₫
+  </div>
+
+  <header class="site-header">
+    <div class="container header-row">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">NW</span>
+        <span>NOVA<span style="color: var(--accent);">WEAR</span></span>
+      </a>
+
+      <div class="search-box">
+        <span class="search-ico">🔍</span>
+        <input type="text" id="search-input" placeholder="Tìm áo khoác, sơ mi, quần tây, phụ kiện..." oninput="renderCatalog()">
+      </div>
+
+      <div class="header-actions">
+        <a href="admin.html" class="btn btn-outline btn-sm">⚙️ Admin Demo</a>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openCart()">
+          🛒 Giỏ Hàng <span class="cart-badge" id="cart-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="hero-tag">DEMO WEBSITE BÁN HÀNG CHUẨN SEO • FULL LOGIC TƯƠNG TÁC</span>
+        <h1>Thời Trang Tối Giản Cho Nhịp Sống Hiện Đại</h1>
+        <p>
+          Trải nghiệm mua sắm hoàn chỉnh ngay trên bản demo: tìm kiếm trực tiếp, lọc theo danh mục &amp; mức giá, chọn size/màu, áp mã giảm giá <strong>NOVA10</strong>, đặt hàng và xem đơn hàng tự đồng bộ sang trang <strong>Admin Demo</strong>.
+        </p>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <a href="#catalog" class="btn btn-accent">🛍️ Khám Phá Sản Phẩm</a>
+          <a href="admin.html" class="btn btn-outline" style="background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.25);">⚙️ Vào Trang Quản Trị</a>
+        </div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat-card">
+          <strong>100%</strong>
+          <span>Responsive Mobile &amp; PC</span>
+        </div>
+        <div class="hero-stat-card">
+          <strong>NOVA10</strong>
+          <span>Mã giảm giá 10% dùng thử</span>
+        </div>
+        <div class="hero-stat-card">
+          <strong>Real-time</strong>
+          <span>Đồng bộ Giỏ hàng &amp; Admin</span>
+        </div>
+        <div class="hero-stat-card">
+          <strong>Laravel Ready</strong>
+          <span>Sẵn sàng gắn Core Backend</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog">
+      <div class="toolbar">
+        <div class="cat-tabs" id="category-tabs"></div>
+        <select id="sort-select" class="sort-select" onchange="renderCatalog()">
+          <option value="featured">Sắp xếp: Nổi bật</option>
+          <option value="price-asc">Giá: Thấp đến cao</option>
+          <option value="price-desc">Giá: Cao đến thấp</option>
+        </select>
+      </div>
+
+      <div class="product-grid" id="product-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <strong style="color: var(--text);">NovaWear Studio Demo</strong> — Giao diện mẫu Website Bán Hàng Thời Trang (TechHub Showcase).
+      </div>
+      <div>Dữ liệu lưu cục bộ trên trình duyệt (`localStorage`) để trải nghiệm thử an toàn.</div>
+    </div>
+  </footer>
+
+  <!-- Quick View Modal -->
+  <div id="product-modal-overlay" class="overlay" onclick="if(event.target===this) closeProductModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <strong style="font-size: 1.05rem;">Chi Tiết Sản Phẩm</strong>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeProductModal()">✕ Đóng</button>
+      </div>
+      <div id="product-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Cart Slide-Over Drawer -->
+  <div id="cart-overlay" class="overlay drawer-overlay" onclick="if(event.target===this) closeCart()">
+    <div class="drawer">
+      <div class="drawer-head">
+        <strong style="font-size: 1rem;">🛒 Giỏ Hàng Của Bạn</strong>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeCart()">✕</button>
+      </div>
+      <div class="drawer-body" id="cart-items-wrap"></div>
+      <div class="drawer-foot">
+        <div style="display: flex; gap: 0.45rem; margin-bottom: 0.8rem;">
+          <input type="text" id="voucher-input" placeholder="Nhập mã giảm giá (VD: NOVA10)"
+                 style="flex: 1; padding: 0.45rem 0.7rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.84rem;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="applyVoucher()">Áp Dụng</button>
+        </div>
+        <div id="cart-summary" style="font-size: 0.86rem; margin-bottom: 0.85rem;"></div>
+        <button type="button" class="btn btn-primary" style="width: 100%;" onclick="openCheckout()">
+          Tiến Hành Đặt Hàng →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div id="checkout-overlay" class="overlay" onclick="if(event.target===this) closeCheckout()">
+    <div class="modal" style="max-width: 500px;">
+      <div class="modal-head">
+        <strong style="font-size: 1.05rem;">📦 Thông Tin Đặt Hàng (Demo)</strong>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeCheckout()">✕</button>
+      </div>
+      <form id="checkout-form" onsubmit="submitOrder(event)">
+        <div class="field">
+          <label>Họ và tên người nhận *</label>
+          <input type="text" id="co-name" required placeholder="Ví dụ: Phạm Minh Anh">
+        </div>
+        <div class="field">
+          <label>Số điện thoại *</label>
+          <input type="text" id="co-phone" required placeholder="Ví dụ: 0901234567">
+        </div>
+        <div class="field">
+          <label>Địa chỉ giao hàng *</label>
+          <input type="text" id="co-address" required placeholder="Số nhà, đường, quận/huyện, tỉnh/TP">
+        </div>
+        <div class="field">
+          <label>Phương thức thanh toán</label>
+          <select id="co-payment">
+            <option value="COD (Thanh toán khi nhận hàng)">COD (Thanh toán khi nhận hàng)</option>
+            <option value="Chuyển khoản VietQR">Chuyển khoản VietQR</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-accent" style="width: 100%; padding: 0.7rem;">
+          ✅ Xác Nhận Tạo Đơn Hàng Demo
+        </button>
+      </form>
+      <div id="checkout-success" style="display: none; text-align: center; padding: 1rem 0;"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="assets/store.js"></script>
+  <script>
+    let activeCategory = 'Tất cả';
+    let modalState = { productId: null, size: '', color: '' };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function renderCategories() {
+      const products = NovaStore.getProducts();
+      const cats = ['Tất cả'].concat(Array.from(new Set(products.map(p => p.category))));
+      const wrap = document.getElementById('category-tabs');
+      wrap.innerHTML = cats.map(c =>
+        '<button type="button" class="cat-pill ' + (activeCategory === c ? 'active' : '') + '" onclick="setCategory(\'' + c.replace(/'/g, "\\'") + '\')">' + c + '</button>'
+      ).join('');
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const keyword = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const sort = document.getElementById('sort-select').value;
+      let list = NovaStore.getProducts().filter(p => {
+        const matchCat = activeCategory === 'Tất cả' || p.category === activeCategory;
+        const matchKey = !keyword || p.name.toLowerCase().includes(keyword) || p.category.toLowerCase().includes(keyword);
+        return matchCat && matchKey;
+      });
+
+      if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+      if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+
+      const grid = document.getElementById('product-grid');
+      if (!list.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;background:#fff;border-radius:14px;border:1px solid var(--border);">Không tìm thấy sản phẩm phù hợp.</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map(p => {
+        const badgeHtml = p.badge ? '<span class="product-badge">' + p.badge + '</span>' : '';
+        const oldHtml = p.oldPrice > p.price ? '<span class="price-old">' + NovaStore.formatVnd(p.oldPrice) + '</span>' : '';
+        return '<article class="product-card">'
+          + '<div class="product-thumb" onclick="openProductModal(' + p.id + ')">' + badgeHtml + NovaStore.renderProductSvg(p) + '</div>'
+          + '<div class="product-body">'
+          + '<div class="product-cat">' + p.category + '</div>'
+          + '<h3 class="product-name" onclick="openProductModal(' + p.id + ')">' + p.name + '</h3>'
+          + '<div class="product-meta">Size: ' + (p.sizes || []).join(', ') + ' • Kho: ' + p.stock + '</div>'
+          + '<div class="product-price-row"><span class="price-now">' + NovaStore.formatVnd(p.price) + '</span>' + oldHtml + '</div>'
+          + '<div class="product-actions">'
+          + '<button type="button" class="btn btn-outline btn-sm" onclick="openProductModal(' + p.id + ')">Xem nhanh</button>'
+          + '<button type="button" class="btn btn-primary btn-sm" onclick="quickAdd(' + p.id + ')">+ Thêm giỏ</button>'
+          + '</div>'
+          + '</div>'
+          + '</article>';
+      }).join('');
+    }
+
+    function quickAdd(id) {
+      const p = NovaStore.getProducts().find(x => Number(x.id) === Number(id));
+      if (!p) return;
+      NovaStore.addToCart(p, null, null, 1);
+      updateCartBadge();
+      showToast('Đã thêm "' + p.name + '" vào giỏ hàng!');
+    }
+
+    function openProductModal(id) {
+      const p = NovaStore.getProducts().find(x => Number(x.id) === Number(id));
+      if (!p) return;
+      modalState = {
+        productId: p.id,
+        size: (p.sizes && p.sizes[0]) || 'M',
+        color: (p.colors && p.colors[0]) || 'Mặc định',
+      };
+      const sizesHtml = (p.sizes || ['M']).map(s =>
+        '<button type="button" class="cat-pill ' + (s === modalState.size ? 'active' : '') + '" onclick="pickSize(this, \'' + s + '\')">' + s + '</button>'
+      ).join('');
+      const colorsHtml = (p.colors || ['Mặc định']).map(c =>
+        '<button type="button" class="cat-pill ' + (c === modalState.color ? 'active' : '') + '" onclick="pickColor(this, \'' + c + '\')">' + c + '</button>'
+      ).join('');
+
+      document.getElementById('product-modal-content').innerHTML =
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.25rem;align-items:start;">'
+        + '<div style="border-radius:12px;overflow:hidden;border:1px solid var(--border);">' + NovaStore.renderProductSvg(p) + '</div>'
+        + '<div>'
+        + '<div class="product-cat">' + p.category + '</div>'
+        + '<h2 style="margin:0 0 0.5rem;font-size:1.25rem;">' + p.name + '</h2>'
+        + '<div class="product-price-row"><span class="price-now" style="font-size:1.35rem;">' + NovaStore.formatVnd(p.price) + '</span>'
+        + (p.oldPrice > p.price ? '<span class="price-old">' + NovaStore.formatVnd(p.oldPrice) + '</span>' : '') + '</div>'
+        + '<p style="font-size:0.86rem;color:var(--text-sub);margin:0 0 1rem;">' + (p.description || '') + '</p>'
+        + '<div style="margin-bottom:0.8rem;"><div style="font-size:0.78rem;font-weight:700;margin-bottom:0.35rem;">Chọn Size:</div><div style="display:flex;gap:0.4rem;flex-wrap:wrap;" id="modal-sizes">' + sizesHtml + '</div></div>'
+        + '<div style="margin-bottom:1.1rem;"><div style="font-size:0.78rem;font-weight:700;margin-bottom:0.35rem;">Chọn Màu:</div><div style="display:flex;gap:0.4rem;flex-wrap:wrap;" id="modal-colors">' + colorsHtml + '</div></div>'
+        + '<button type="button" class="btn btn-primary" style="width:100%;" onclick="addFromModal()">🛒 Thêm Vào Giỏ Hàng</button>'
+        + '</div></div>';
+
+      document.getElementById('product-modal-overlay').classList.add('open');
+    }
+
+    function pickSize(btn, s) {
+      modalState.size = s;
+      document.querySelectorAll('#modal-sizes .cat-pill').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function pickColor(btn, c) {
+      modalState.color = c;
+      document.querySelectorAll('#modal-colors .cat-pill').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function addFromModal() {
+      const p = NovaStore.getProducts().find(x => Number(x.id) === Number(modalState.productId));
+      if (!p) return;
+      NovaStore.addToCart(p, modalState.size, modalState.color, 1);
+      updateCartBadge();
+      closeProductModal();
+      openCart();
+    }
+
+    function closeProductModal() {
+      document.getElementById('product-modal-overlay').classList.remove('open');
+    }
+
+    function updateCartBadge() {
+      const count = NovaStore.getCart().reduce((sum, i) => sum + i.qty, 0);
+      document.getElementById('cart-count').textContent = String(count);
+    }
+
+    function renderCart() {
+      const cart = NovaStore.getCart();
+      const wrap = document.getElementById('cart-items-wrap');
+      const voucher = NovaStore.getVoucher();
+      document.getElementById('voucher-input').value = voucher;
+
+      if (!cart.length) {
+        wrap.innerHTML = '<div style="text-align:center;padding:2.5rem 1rem;color:var(--muted);">Giỏ hàng đang trống. Hãy chọn sản phẩm để dùng thử luồng đặt hàng!</div>';
+        document.getElementById('cart-summary').innerHTML = '';
+        return;
+      }
+
+      wrap.innerHTML = cart.map((item, idx) =>
+        '<div class="cart-item">'
+        + '<div class="cart-item-svg">' + NovaStore.renderProductSvg({ id: 'c' + idx, shape: item.shape, colorHex: item.colorHex, accentHex: item.accentHex }) + '</div>'
+        + '<div style="flex:1;min-width:0;">'
+        + '<div style="font-size:0.86rem;font-weight:700;">' + item.name + '</div>'
+        + '<div style="font-size:0.74rem;color:var(--muted);">' + item.size + ' • ' + item.color + '</div>'
+        + '<div style="font-size:0.84rem;font-weight:800;color:var(--accent);margin-top:0.2rem;">' + NovaStore.formatVnd(item.price) + '</div>'
+        + '</div>'
+        + '<div class="qty-ctrl">'
+        + '<button type="button" onclick="changeQty(' + idx + ', -1)">-</button>'
+        + '<span>' + item.qty + '</span>'
+        + '<button type="button" onclick="changeQty(' + idx + ', 1)">+</button>'
+        + '</div></div>'
+      ).join('');
+
+      const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      const discount = voucher === 'NOVA10' ? Math.round(subtotal * 0.1) : 0;
+      const total = Math.max(0, subtotal - discount);
+
+      document.getElementById('cart-summary').innerHTML =
+        '<div style="display:flex;justify-content:space-between;"><span>Tạm tính:</span><strong>' + NovaStore.formatVnd(subtotal) + '</strong></div>'
+        + (discount > 0 ? '<div style="display:flex;justify-content:space-between;color:var(--emerald);"><span>Giảm giá (NOVA10):</span><strong>-' + NovaStore.formatVnd(discount) + '</strong></div>' : '')
+        + '<div style="display:flex;justify-content:space-between;font-size:1rem;margin-top:0.35rem;padding-top:0.35rem;border-top:1px solid var(--border);"><span>Tổng cộng:</span><strong style="color:var(--accent);">' + NovaStore.formatVnd(total) + '</strong></div>';
+    }
+
+    function changeQty(idx, delta) {
+      NovaStore.updateCartQty(idx, delta);
+      updateCartBadge();
+      renderCart();
+    }
+
+    function applyVoucher() {
+      const code = (document.getElementById('voucher-input').value || '').trim().toUpperCase();
+      NovaStore.setVoucher(code);
+      renderCart();
+      if (code === 'NOVA10') {
+        showToast('Áp dụng mã NOVA10 thành công (Giảm 10%)!');
+      } else if (code) {
+        showToast('Mã dùng thử hợp lệ là: NOVA10');
+      }
+    }
+
+    function openCart() {
+      renderCart();
+      document.getElementById('cart-overlay').classList.add('open');
+    }
+
+    function closeCart() {
+      document.getElementById('cart-overlay').classList.remove('open');
+    }
+
+    function openCheckout() {
+      if (!NovaStore.getCart().length) {
+        showToast('Giỏ hàng đang trống!');
+        return;
+      }
+      closeCart();
+      document.getElementById('checkout-form').style.display = 'block';
+      document.getElementById('checkout-success').style.display = 'none';
+      document.getElementById('checkout-overlay').classList.add('open');
+    }
+
+    function closeCheckout() {
+      document.getElementById('checkout-overlay').classList.remove('open');
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const order = NovaStore.createOrder({
+        name: document.getElementById('co-name').value.trim(),
+        phone: document.getElementById('co-phone').value.trim(),
+        address: document.getElementById('co-address').value.trim(),
+        paymentMethod: document.getElementById('co-payment').value
+      });
+      if (!order) return;
+
+      updateCartBadge();
+      document.getElementById('checkout-form').style.display = 'none';
+      const box = document.getElementById('checkout-success');
+      box.style.display = 'block';
+      box.innerHTML = '<div style="font-size:2.5rem;margin-bottom:0.5rem;">🎉</div>'
+        + '<h3 style="margin:0 0 0.4rem;">Đặt Hàng Demo Thành Công!</h3>'
+        + '<p style="font-size:0.88rem;color:var(--text-sub);margin-bottom:1rem;">Mã đơn: <strong>#' + order.code + '</strong> • Tổng tiền: <strong>' + NovaStore.formatVnd(order.total) + '</strong></p>'
+        + '<div style="display:flex;gap:0.6rem;justify-content:center;flex-wrap:wrap;">'
+        + '<a href="admin.html" class="btn btn-accent btn-sm">⚙️ Xem Đơn Trong Admin Demo</a>'
+        + '<button type="button" class="btn btn-outline btn-sm" onclick="closeCheckout()">Tiếp tục mua sắm</button>'
+        + '</div>';
+    }
+
+    renderCategories();
+    renderCatalog();
+    updateCartBadge();
+  </script>
+</body>
+</html>

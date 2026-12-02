@@ -44,6 +44,7 @@ use Illuminate\Support\Facades\Cache;
  * @property-read string $type_label
  * @property-read string $zalo_url
  * @property-read string $telegram_url
+ * @property-read string|null $local_demo_slug
  */
 class ShowcaseProduct extends Model
 {
@@ -134,6 +135,23 @@ class ShowcaseProduct extends Model
         }
 
         return $tele;
+    }
+
+    public function getLocalDemoSlugAttribute(): ?string
+    {
+        $raw = trim((string) $this->demo_url);
+        if ('' === $raw) {
+            return null;
+        }
+
+        $path = (string) (parse_url($raw, PHP_URL_PATH) ?: $raw);
+        if (preg_match('#^/(?:demo|demos)/([a-z0-9\-]+)/?$#', $path, $matches) !== 1) {
+            return null;
+        }
+
+        $slug = $matches[1];
+
+        return is_file(public_path("demos/{$slug}/index.html")) ? $slug : null;
     }
 
     public static function booted(): void
