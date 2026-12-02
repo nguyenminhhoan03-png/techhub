@@ -6,6 +6,7 @@
 @section('og_type', 'product')
 @section('og_image', $product->thumbnail_url ? asset($product->thumbnail_url) : asset('images/techhub-og.png'))
 @section('canonical_url', route('products.show', $product->slug))
+@section('disable_en_hreflang', '1')
 
 @push('schemas')
 @php

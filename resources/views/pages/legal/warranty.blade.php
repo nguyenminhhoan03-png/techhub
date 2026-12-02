@@ -3,6 +3,7 @@
 @section('meta_title', 'Chính Sách Bàn Giao & Hỗ Trợ Kỹ Thuật | TechHub')
 @section('meta_description', 'Quy trình tư vấn, bàn giao mã nguồn/website/phần mềm và phạm vi hỗ trợ kỹ thuật minh bạch tại TechHub.')
 @section('canonical_url', route('legal.warranty'))
+@section('disable_en_hreflang', '1')
 
 @section('content')
 <section style="padding: 2.5rem 0 4.5rem;">

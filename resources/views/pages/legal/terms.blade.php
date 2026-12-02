@@ -3,6 +3,7 @@
 @section('meta_title', 'Điều Khoản Sử Dụng & Quy Định Tuân Thủ | TechHub')
 @section('meta_description', 'Điều khoản sử dụng website, công cụ online, Website Builder và phần mềm/source code giới thiệu trên TechHub.')
 @section('canonical_url', route('legal.terms'))
+@section('disable_en_hreflang', '1')
 
 @section('content')
 <section style="padding: 2.5rem 0 4.5rem;">

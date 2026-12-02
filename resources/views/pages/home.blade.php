@@ -12,11 +12,11 @@
 @endphp
 @extends('layouts.app')
 
-@section('meta_title', $heroTitle . ' | TechHub')
-@section('meta_description', $heroSubtitle)
+@section('meta_title', $isEn ? 'Web Design, Custom Tools & Free Dev Utilities | TechHub' : 'Mua Bán & Thiết Kế Website, Code Tool, Đồ Án CNTT | TechHub')
+@section('meta_description', $isEn ? 'Custom SEO web design, Python automation tools, IT project mentoring and 37+ free online developer, calculator & SEO utilities at TechHub.' : 'Nhận thiết kế website chuẩn SEO, lập trình tool Python/API, tư vấn hỗ trợ đồ án CNTT 1-1 cùng kho 37+ công cụ lập trình online miễn phí tại TechHub.')
 @section('canonical_url', app()->getLocale() === 'en' ? url('/') . '?lang=en' : url('/'))
 @section('meta_keywords', __('tools.common.home_meta_keywords'))
-@section('og_image', asset('images/products/website-showcase.png'))
+@section('og_image', asset('images/techhub-og.png'))
 
 @push('schema')
 {{-- Organization Schema (E-E-A-T signal) --}}
@@ -28,7 +28,7 @@
   "url": "{{ url('/') }}",
   "logo": {
     "@type": "ImageObject",
-    "url": "{{ url('/apple-touch-icon.png') }}"
+    "url": "{{ url('/images/logo.png') }}"
   },
   "description": "{{ $heroSubtitle }}",
   "sameAs": []

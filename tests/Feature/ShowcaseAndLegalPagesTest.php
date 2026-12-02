@@ -170,6 +170,7 @@ it('allows admin to create, toggle, update showcase products and manage inquirie
 it('renders custom services page cleanly with legal mentoring framing and seeded items', function (): void {
     $this->get('/services')
         ->assertStatus(200)
+        ->assertSee('Thiết Kế Website, Code Tool &amp; Hỗ Trợ Đồ Án CNTT | TechHub', false)
         ->assertSee('Nhận Thiết Kế Website, Lập Trình Tool')
         ->assertSee('Tư Vấn Kỹ Thuật')
         ->assertSee('Dự Án Mẫu Đồ Án CNTT')
@@ -178,25 +179,28 @@ it('renders custom services page cleanly with legal mentoring framing and seeded
         ->assertSee('OfferCatalog')
         ->assertSee('FAQPage')
         ->assertSee('BreadcrumbList')
-        ->assertSee('images/products/website-showcase.png')
+        ->assertSee('images/techhub-og.png')
         ->assertSee('Nhận Thiết Kế Website, Web App & Lập Trình Tool Theo Yêu Cầu')
         ->assertSee('Tư Vấn Kỹ Thuật, Fix Bug & Xây Dựng Dự Án Mẫu Đồ Án CNTT')
-        ->assertDontSee('techhub-og.png')
+        ->assertDontSee('hreflang="en"', false)
         ->assertDontSee('nộp thay')
         ->assertDontSee('làm giả con dấu');
 });
 
 it('renders homepage featured custom services section, top-level /services nav, and valid SEO tags', function (): void {
+    expect(file_exists(public_path('images/techhub-og.png')))->toBeTrue();
+    expect(file_exists(public_path('images/logo.png')))->toBeTrue();
+
     $this->get('/')
         ->assertStatus(200)
+        ->assertSee('Mua Bán &amp; Thiết Kế Website, Code Tool, Đồ Án CNTT | TechHub', false)
         ->assertSee('Nhận Thiết Kế Website, Lập Trình Tool &amp; Hỗ Trợ Đồ Án CNTT', false)
         ->assertSee('Thiết Kế &amp; Đồ Án', false)
         ->assertSee('/services')
         ->assertSee('/articles')
-        ->assertSee('images/products/website-showcase.png')
-        ->assertSee('apple-touch-icon.png')
-        ->assertDontSee('techhub-og.png')
-        ->assertDontSee('/images/logo.png');
+        ->assertSee('images/techhub-og.png')
+        ->assertSee('images/logo.png')
+        ->assertSee('hreflang="en"', false);
 });
 
 it('filters custom_service products on showcase index and accepts inquiries from /services', function (): void {

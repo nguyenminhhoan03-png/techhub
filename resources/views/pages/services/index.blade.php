@@ -1,11 +1,12 @@
 @extends('layouts.app')
 
-@section('meta_title', 'Thiết Kế Website, Lập Trình Tool & Tư Vấn Kỹ Thuật Dự Án CNTT | TechHub')
+@section('meta_title', 'Thiết Kế Website, Code Tool & Hỗ Trợ Đồ Án CNTT | TechHub')
 @section('meta_description', 'Nhận thiết kế website chuẩn SEO, web app Laravel/React, lập trình tool tự động hóa Python và tư vấn kỹ thuật 1-1, fix bug, xây dựng dự án mẫu đồ án CNTT.')
 @section('meta_keywords', 'thiết kế website theo yêu cầu, lập trình tool python, làm web app laravel, tư vấn đồ án cntt, fix bug code 1-1, deploy vps, techhub')
 @section('og_type', 'website')
-@section('og_image', asset('images/products/website-showcase.png'))
+@section('og_image', asset('images/techhub-og.png'))
 @section('canonical_url', route('services.index'))
+@section('disable_en_hreflang', '1')
 
 @push('schemas')
 @php

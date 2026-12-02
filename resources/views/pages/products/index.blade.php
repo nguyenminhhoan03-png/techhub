@@ -5,6 +5,7 @@
 @section('meta_keywords', 'mua bán website, thiết kế website chuẩn seo, source code laravel, tool desktop python, phần mềm marketing affiliate, phần mềm ai vietsub video, techhub')
 @section('og_type', 'website')
 @section('canonical_url', route('products.index'))
+@section('disable_en_hreflang', '1')
 
 @push('schemas')
 @php

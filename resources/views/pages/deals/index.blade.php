@@ -3,6 +3,7 @@
 @section('meta_title', 'Tài Khoản AI — Nâng Cấp Google AI Pro, Gemini Pro 5TB & Antigravity | TechHub')
 @section('meta_description', 'Tài khoản AI & Cloud: nâng cấp Google AI Pro (Gemini Pro + 5TB Cloud + Antigravity) 12 tháng từ 50.000đ. Dữ liệu riêng tư trên email cá nhân, bảo hành full 12 tháng.')
 @section('canonical_url', route('deals.index'))
+@section('disable_en_hreflang', '1')
 @section('meta_keywords', 'tài khoản ai, nâng cấp google ai pro, gemini pro 5tb, antigravity pro, tài khoản gemini pro 1 năm, techhub')
 @section('og_type', 'website')
 @section('og_image', asset('images/deals/gemini-pro-5tb.png'))

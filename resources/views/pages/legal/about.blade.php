@@ -3,6 +3,7 @@
 @section('meta_title', 'Giới Thiệu & Liên Hệ (Independent Developer) | TechHub')
 @section('meta_description', 'Thông tin giới thiệu dự án cá nhân TechHub — nền tảng công cụ lập trình online, Website Builder và dịch vụ thiết kế website, phần mềm tiện ích.')
 @section('canonical_url', route('legal.about'))
+@section('disable_en_hreflang', '1')
 
 @section('content')
 <section style="padding: 2.5rem 0 4.5rem;">

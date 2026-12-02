@@ -3,6 +3,7 @@
 @section('meta_title', 'Chính Sách Bảo Mật Dữ Liệu Cá Nhân | TechHub')
 @section('meta_description', 'Chính sách thu thập, sử dụng và bảo vệ thông tin cá nhân trên TechHub theo nguyên tắc minh bạch và tôn trọng quyền riêng tư.')
 @section('canonical_url', route('legal.privacy'))
+@section('disable_en_hreflang', '1')
 
 @section('content')
 <section style="padding: 2.5rem 0 4.5rem;">

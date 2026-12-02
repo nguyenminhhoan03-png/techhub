@@ -3,6 +3,7 @@
 @section('meta_title', ($deal->meta_title ?? $deal->name) . ' | TechHub Tài Khoản AI')
 @section('meta_description', $deal->meta_description ?? ($deal->summary . ' Liên hệ tư vấn trực tiếp qua Zalo hoặc Telegram.'))
 @section('canonical_url', route('deals.show', $deal->slug))
+@section('disable_en_hreflang', '1')
 @section('meta_keywords', $deal->name . ', tài khoản ai, ' . (is_array($deal->tags) ? implode(', ', $deal->tags) : '') . ', techhub')
 @section('og_type', 'product')
 @section('og_image', $deal->thumbnail_url ? asset($deal->thumbnail_url) : asset('images/deals/gemini-pro-5tb.png'))
