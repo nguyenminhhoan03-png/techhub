@@ -175,11 +175,28 @@ it('renders custom services page cleanly with legal mentoring framing and seeded
         ->assertSee('Dự Án Mẫu Đồ Án CNTT')
         ->assertSee('Phạm Vi Nhận Dự Án')
         ->assertSee('application/ld+json')
+        ->assertSee('OfferCatalog')
+        ->assertSee('FAQPage')
         ->assertSee('BreadcrumbList')
+        ->assertSee('images/products/website-showcase.png')
         ->assertSee('Nhận Thiết Kế Website, Web App & Lập Trình Tool Theo Yêu Cầu')
         ->assertSee('Tư Vấn Kỹ Thuật, Fix Bug & Xây Dựng Dự Án Mẫu Đồ Án CNTT')
+        ->assertDontSee('techhub-og.png')
         ->assertDontSee('nộp thay')
         ->assertDontSee('làm giả con dấu');
+});
+
+it('renders homepage featured custom services section, top-level /services nav, and valid SEO tags', function (): void {
+    $this->get('/')
+        ->assertStatus(200)
+        ->assertSee('Nhận Thiết Kế Website, Lập Trình Tool &amp; Hỗ Trợ Đồ Án CNTT', false)
+        ->assertSee('Thiết Kế &amp; Đồ Án', false)
+        ->assertSee('/services')
+        ->assertSee('/articles')
+        ->assertSee('images/products/website-showcase.png')
+        ->assertSee('apple-touch-icon.png')
+        ->assertDontSee('techhub-og.png')
+        ->assertDontSee('/images/logo.png');
 });
 
 it('filters custom_service products on showcase index and accepts inquiries from /services', function (): void {

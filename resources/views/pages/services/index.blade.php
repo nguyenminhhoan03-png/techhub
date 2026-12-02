@@ -4,6 +4,7 @@
 @section('meta_description', 'Nhận thiết kế website chuẩn SEO, web app Laravel/React, lập trình tool tự động hóa Python và tư vấn kỹ thuật 1-1, fix bug, xây dựng dự án mẫu đồ án CNTT.')
 @section('meta_keywords', 'thiết kế website theo yêu cầu, lập trình tool python, làm web app laravel, tư vấn đồ án cntt, fix bug code 1-1, deploy vps, techhub')
 @section('og_type', 'website')
+@section('og_image', asset('images/products/website-showcase.png'))
 @section('canonical_url', route('services.index'))
 
 @push('schemas')
@@ -24,6 +25,78 @@
             '@type' => 'Country',
             'name' => 'Vietnam',
         ],
+        'hasOfferCatalog' => [
+            '@type' => 'OfferCatalog',
+            'name' => 'Dịch Vụ Lập Trình & Tư Vấn CNTT TechHub',
+            'itemListElement' => [
+                [
+                    '@type' => 'Offer',
+                    'itemOffered' => [
+                        '@type' => 'Service',
+                        'name' => 'Thiết Kế Website Theo Yêu Cầu (Laravel / React / SEO)',
+                    ],
+                    'priceCurrency' => 'VND',
+                    'price' => '1000000',
+                ],
+                [
+                    '@type' => 'Offer',
+                    'itemOffered' => [
+                        '@type' => 'Service',
+                        'name' => 'Lập Trình Tool Desktop Python, Automation & REST API',
+                    ],
+                    'priceCurrency' => 'VND',
+                    'price' => '800000',
+                ],
+                [
+                    '@type' => 'Offer',
+                    'itemOffered' => [
+                        '@type' => 'Service',
+                        'name' => 'Tư Vấn Kỹ Thuật 1-1, Fix Bug & Dự Án Mẫu Đồ Án CNTT',
+                    ],
+                    'priceCurrency' => 'VND',
+                    'price' => '500000',
+                ],
+            ],
+        ],
+    ];
+    $serviceFaqSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'url' => route('services.index'),
+        'mainEntity' => [
+            [
+                '@type' => 'Question',
+                'name' => 'Thời gian hoàn thành một website hoặc tool mất bao lâu?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'Các landing page hoặc tool nhỏ thường hoàn thành trong 2–5 ngày. Hệ thống web app nhiều nghiệp vụ hoặc cần tích hợp API phức tạp thường từ 1–3 tuần tùy phạm vi đã thống nhất.',
+                ],
+            ],
+            [
+                '@type' => 'Question',
+                'name' => 'Quy trình thanh toán và nghiệm thu như thế nào?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'Sau khi chốt danh sách tính năng và chi phí, hai bên làm việc theo từng mốc (milestone): xem demo chạy thực tế trước khi thanh toán phần còn lại và bàn giao toàn bộ source code.',
+                ],
+            ],
+            [
+                '@type' => 'Question',
+                'name' => 'Gói hỗ trợ đồ án CNTT có giải thích code và deploy VPS không?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'Có. Khi chọn gói Mentor 1-1 / Prototype tham khảo, bạn sẽ được giải thích rõ kiến trúc, luồng API/CSDL và hướng dẫn deploy chạy live trên VPS để chủ động làm chủ hệ thống.',
+                ],
+            ],
+            [
+                '@type' => 'Question',
+                'name' => 'Sau khi bàn giao có được bảo hành kỹ thuật không?',
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => 'Có. Mọi lỗi kỹ thuật phát sinh từ mã nguồn gốc đã bàn giao đều được hỗ trợ khắc phục miễn phí theo Chính sách Bàn giao & Hỗ trợ.',
+                ],
+            ],
+        ],
     ];
     $serviceBreadcrumbSchema = [
         '@context' => 'https://schema.org',
@@ -36,6 +109,7 @@
     ];
 @endphp
 <script type="application/ld+json">@json($serviceSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)</script>
+<script type="application/ld+json">@json($serviceFaqSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)</script>
 <script type="application/ld+json">@json($serviceBreadcrumbSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)</script>
 @endpush
 

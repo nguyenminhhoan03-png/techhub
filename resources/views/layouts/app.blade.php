@@ -49,7 +49,7 @@
     <meta property="og:title" content="@yield('meta_title', __('hero_title_1') . ' — TechHub')">
     <meta property="og:description" content="@yield('meta_description', __('hero_subtitle'))">
     <meta property="og:url" content="@yield('canonical_url', url()->current())">
-    <meta property="og:image" content="@yield('og_image', asset('images/techhub-og.png'))">
+    <meta property="og:image" content="@yield('og_image', asset('images/products/website-showcase.png'))">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="@yield('meta_title', 'TechHub')">
@@ -57,7 +57,7 @@
     <meta name="twitter:site" content="@TechHub">
     <meta name="twitter:title" content="@yield('meta_title', __('hero_title_1') . ' — TechHub')">
     <meta name="twitter:description" content="@yield('meta_description', __('hero_subtitle'))">
-    <meta name="twitter:image" content="@yield('og_image', asset('images/techhub-og.png'))">
+    <meta name="twitter:image" content="@yield('og_image', asset('images/products/website-showcase.png'))">
     
     {{-- Typography & Google Fonts (Non-blocking) --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -139,7 +139,7 @@
             <nav class="nav-desktop">
                 <ul class="nav-menu">
                     <li class="nav-dropdown">
-                        <a href="{{ url('/tools') }}" class="nav-item-link nav-dropdown-trigger {{ (request()->is('tools*') && !request('category')) || request()->is('builder*') ? 'active' : '' }}">
+                        <a href="{{ url('/tools') }}" class="nav-item-link nav-dropdown-trigger {{ (request()->is('tools*') && !request('category')) || request()->is('builder*') || request()->is('website-builder*') || request()->is('articles*') ? 'active' : '' }}">
                             <x-heroicon-s-bolt style="width: 14px; height: 14px; flex-shrink: 0;" />
                             <span>{{ __('tools_hub') }}</span>
                             <span class="nav-dropdown-caret" aria-hidden="true">▾</span>
@@ -162,35 +162,17 @@
                                     <small>{{ app()->getLocale() === 'en' ? 'Visual landing page builder' : 'Tạo landing page kéo thả' }}</small>
                                 </span>
                             </a>
-                        </div>
-                    </li>
-                    <li class="nav-dropdown">
-                        <a href="{{ route('products.index') }}" class="nav-item-link nav-dropdown-trigger {{ request()->is('products*') || request()->is('services*') ? 'active' : '' }}">
-                            <span style="font-size: 13px;">💼</span>
-                            <span>{{ app()->getLocale() === 'en' ? 'Web & Tools' : 'Website & Tool' }}</span>
-                            <span class="nav-dropdown-caret" aria-hidden="true">▾</span>
-                        </a>
-                        <div class="nav-dropdown-menu">
-                            <a href="{{ route('products.index') }}" class="nav-dropdown-item {{ request()->is('products*') ? 'active' : '' }}">
-                                <span class="nav-dropdown-icon">💼</span>
+                            <a href="{{ route('articles.index') }}" class="nav-dropdown-item {{ request()->is('articles*') ? 'active' : '' }}">
+                                <span class="nav-dropdown-icon">📰</span>
                                 <span>
-                                    <strong>{{ app()->getLocale() === 'en' ? 'Websites & Tools' : 'Website & Tool Sẵn Có' }}</strong>
-                                    <small>{{ app()->getLocale() === 'en' ? 'Templates, source code & apps' : 'Website mẫu, source code & phần mềm' }}</small>
-                                </span>
-                            </a>
-                            <a href="{{ route('services.index') }}" class="nav-dropdown-item {{ request()->is('services*') ? 'active' : '' }}">
-                                <span class="nav-dropdown-icon">🛠️</span>
-                                <span>
-                                    <strong style="display: inline-flex; align-items: center; gap: 0.4rem;">
-                                        <span>{{ app()->getLocale() === 'en' ? 'Custom Dev & IT Mentoring' : 'Nhận Thiết Kế Web & Hỗ Trợ Đồ Án' }}</span>
-                                        <span class="nav-dropdown-badge">{{ app()->getLocale() === 'en' ? 'NEW' : 'MỚI' }}</span>
-                                    </strong>
-                                    <small>{{ app()->getLocale() === 'en' ? 'Custom apps, debugging & 1-1 mentoring' : 'Code theo yêu cầu, fix bug & mentor 1-1' }}</small>
+                                    <strong>{{ __('articles') }}</strong>
+                                    <small>{{ app()->getLocale() === 'en' ? 'Tech guides, reviews & comparisons' : 'Tin công nghệ, hướng dẫn & so sánh' }}</small>
                                 </span>
                             </a>
                         </div>
                     </li>
-                    <li><a href="{{ route('articles.index') }}" class="nav-item-link {{ request()->is('articles*') ? 'active' : '' }}"><x-heroicon-o-newspaper style="width: 14px; height: 14px; flex-shrink: 0;" /> <span>{{ __('articles') }}</span></a></li>
+                    <li><a href="{{ route('products.index') }}" class="nav-item-link {{ request()->is('products*') ? 'active' : '' }}"><span style="font-size: 13px;">💼</span> <span>{{ app()->getLocale() === 'en' ? 'Web & Tools' : 'Website & Tool' }}</span></a></li>
+                    <li><a href="{{ route('services.index') }}" class="nav-item-link {{ request()->is('services*') ? 'active' : '' }}"><span style="font-size: 13px;">🛠️</span> <span>{{ app()->getLocale() === 'en' ? 'Custom Dev' : 'Thiết Kế & Đồ Án' }}</span></a></li>
                     <li><a href="{{ route('games.index') }}" class="nav-item-link {{ request()->is('games*') ? 'active' : '' }}"><x-heroicon-o-puzzle-piece style="width: 14px; height: 14px; flex-shrink: 0;" /> <span>{{ __('games') }}</span></a></li>
                     <li><a href="{{ route('deals.index') }}" class="nav-item-link {{ request()->is('deals*') ? 'active' : '' }}"><span style="font-size: 13px;">🤖</span> <span>{{ app()->getLocale() === 'en' ? 'AI Accounts' : 'Tài Khoản AI' }}</span></a></li>
                 </ul>
@@ -446,6 +428,7 @@
                     <ul class="footer-links">
                         <li><a href="{{ route('products.index') }}">{{ app()->getLocale() === 'en' ? 'Websites & Tools' : 'Showcase Website & Tool' }}</a></li>
                         <li><a href="{{ route('services.index') }}">{{ app()->getLocale() === 'en' ? 'Custom Dev & IT Mentoring' : 'Thiết Kế Web & Hỗ Trợ Đồ Án' }}</a></li>
+                        <li><a href="{{ route('articles.index') }}">{{ __('articles') }}</a></li>
                         <li><a href="{{ auth()->check() ? route('builder.index') : route('builder.landing') }}">{{ __('builder_nav') }}</a></li>
                         <li><a href="{{ route('legal.about') }}">{{ app()->getLocale() === 'en' ? 'About & Contact' : 'Giới Thiệu & Liên Hệ' }}</a></li>
                         <li><a href="{{ route('legal.terms') }}">{{ app()->getLocale() === 'en' ? 'Terms of Use' : 'Điều Khoản Sử Dụng' }}</a></li>

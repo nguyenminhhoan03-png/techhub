@@ -16,7 +16,7 @@
 @section('meta_description', $heroSubtitle)
 @section('canonical_url', app()->getLocale() === 'en' ? url('/') . '?lang=en' : url('/'))
 @section('meta_keywords', __('tools.common.home_meta_keywords'))
-@section('og_image', asset('images/techhub-og.png'))
+@section('og_image', asset('images/products/website-showcase.png'))
 
 @push('schema')
 {{-- Organization Schema (E-E-A-T signal) --}}
@@ -28,7 +28,7 @@
   "url": "{{ url('/') }}",
   "logo": {
     "@type": "ImageObject",
-    "url": "{{ url('/images/logo.png') }}"
+    "url": "{{ url('/apple-touch-icon.png') }}"
   },
   "description": "{{ $heroSubtitle }}",
   "sameAs": []
@@ -184,6 +184,91 @@
             ›
         </button>
 
+    </div>
+</section>
+
+{{-- Featured Custom Web/Tool Development & IT Project Mentoring Section --}}
+<section style="padding: 3.5rem 0 1.5rem;">
+    <div class="container">
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 2rem; box-shadow: var(--shadow-card);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 1.75rem;">
+                <div style="max-width: 740px;">
+                    <div style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(15,118,110,0.1); border: 1px solid rgba(20,184,166,0.3); color: #0f766e; padding: 0.28rem 0.75rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.04em; margin-bottom: 0.65rem;">
+                        <span>🛠️</span>
+                        <span>{{ $isEn ? 'INDEPENDENT DEVELOPER • CUSTOM DEVELOPMENT & MENTORING' : 'INDEPENDENT DEVELOPER • NHẬN DỰ ÁN THEO YÊU CẦU' }}</span>
+                    </div>
+                    <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.45rem;">
+                        {{ $isEn ? 'Custom Website, Tool Development & IT Project Mentoring' : 'Nhận Thiết Kế Website, Lập Trình Tool & Hỗ Trợ Đồ Án CNTT' }}
+                    </h2>
+                    <p style="font-size: 0.94rem; color: var(--text-sub); line-height: 1.65; margin: 0;">
+                        {{ $isEn
+                            ? 'Fullstack SEO websites, Python automation tools, REST APIs, and 1-1 technical mentoring, debugging & reference prototypes deployed cleanly on VPS.'
+                            : 'Thiết kế website chuẩn SEO, lập trình tool Python/API theo nghiệp vụ riêng và tư vấn kỹ thuật 1-1, fix bug, xây dựng dự án mẫu đồ án CNTT chạy thực tế trên VPS.' }}
+                    </p>
+                </div>
+                <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+                    <a href="{{ route('services.index') }}" class="btn btn-primary btn-sm" style="font-weight: 800;">
+                        {{ $isEn ? 'View Pricing & Request Quote →' : 'Xem Bảng Giá & Gửi Yêu Cầu →' }}
+                    </a>
+                    <a href="{{ route('products.index') }}" class="btn btn-secondary btn-sm">
+                        {{ $isEn ? 'Browse Showcase' : 'Xem Mẫu Sẵn Có' }}
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1.25rem;">
+                <a href="{{ route('services.index') }}#service-inquiry-form" class="tool-card" style="text-decoration: none; display: flex; flex-direction: column;">
+                    <div class="card-top">
+                        <div class="tool-icon-wrap tool-icon-dev" style="display: inline-flex; align-items: center; justify-content: center; font-size: 1.25rem;">🌐</div>
+                        <span class="badge badge-cat-developer"><span class="badge-dot"></span>WEB &amp; APP</span>
+                    </div>
+                    <h3 class="card-title">{{ $isEn ? 'Custom Website Design' : 'Thiết Kế Website Theo Yêu Cầu' }}</h3>
+                    <p class="card-desc">
+                        {{ $isEn
+                            ? 'SEO landing pages, e-commerce stores & admin dashboards built with Laravel, PHP 8.3, React & Docker.'
+                            : 'Landing page, web bán hàng, hệ thống quản trị Laravel, PHP 8.3, React/Vue chuẩn SEO & deploy VPS.' }}
+                    </p>
+                    <div class="card-footer" style="margin-top: auto;">
+                        <span style="font-weight: 800; color: #10b981;">{{ $isEn ? 'From 1.000.000₫' : 'Từ 1.000.000₫' }}</span>
+                        <span class="tool-card-btn">{{ $isEn ? 'Consult →' : 'Tư Vấn →' }}</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('services.index') }}#service-inquiry-form" class="tool-card" style="text-decoration: none; display: flex; flex-direction: column;">
+                    <div class="card-top">
+                        <div class="tool-icon-wrap tool-icon-seo" style="display: inline-flex; align-items: center; justify-content: center; font-size: 1.25rem;">⚙️</div>
+                        <span class="badge badge-cat-seo"><span class="badge-dot"></span>TOOL &amp; API</span>
+                    </div>
+                    <h3 class="card-title">{{ $isEn ? 'Custom Tool & REST API' : 'Lập Trình Tool & REST API' }}</h3>
+                    <p class="card-desc">
+                        {{ $isEn
+                            ? 'Python desktop utilities, media/FFmpeg workflows & official API integrations for lawful operations.'
+                            : 'Phần mềm desktop Python, xử lý dữ liệu/FFmpeg & tích hợp API chính thức phục vụ vận hành hợp pháp.' }}
+                    </p>
+                    <div class="card-footer" style="margin-top: auto;">
+                        <span style="font-weight: 800; color: #10b981;">{{ $isEn ? 'From 800.000₫' : 'Từ 800.000₫' }}</span>
+                        <span class="tool-card-btn">{{ $isEn ? 'Consult →' : 'Tư Vấn →' }}</span>
+                    </div>
+                </a>
+
+                <a href="{{ route('services.index') }}#service-inquiry-form" class="tool-card" style="text-decoration: none; display: flex; flex-direction: column;">
+                    <div class="card-top">
+                        <div class="tool-icon-wrap tool-icon-img" style="display: inline-flex; align-items: center; justify-content: center; font-size: 1.25rem;">🎓</div>
+                        <span class="badge badge-cat-image"><span class="badge-dot"></span>MENTOR 1-1</span>
+                    </div>
+                    <h3 class="card-title">{{ $isEn ? 'IT Project Mentoring & Prototype' : 'Tư Vấn Kỹ Thuật & Dự Án Mẫu Đồ Án CNTT' }}</h3>
+                    <p class="card-desc">
+                        {{ $isEn
+                            ? '1-1 debugging, ERD database design, reference prototype development & code walkthroughs.'
+                            : 'Hỗ trợ 1-1: sửa bug, thiết kế CSDL ERD, dựng prototype tham khảo & giải thích chi tiết luồng code.' }}
+                    </p>
+                    <div class="card-footer" style="margin-top: auto;">
+                        <span style="font-weight: 800; color: #10b981;">{{ $isEn ? 'From 500.000₫' : 'Từ 500.000₫' }}</span>
+                        <span class="tool-card-btn">{{ $isEn ? 'Consult →' : 'Tư Vấn →' }}</span>
+                    </div>
+                </a>
+            </div>
+        </div>
     </div>
 </section>
 
