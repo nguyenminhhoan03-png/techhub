@@ -1,27 +1,31 @@
 @extends('layouts.app')
+@php
+    $isEn = app()->getLocale() === 'en';
+    $typeLabels = $isEn ? \Domain\Showcase\Entities\ShowcaseProduct::TYPES_EN : $types;
+@endphp
 
-@section('meta_title', 'Showcase Website, Source Code & Phần Mềm Tiện Ích | TechHub')
-@section('meta_description', 'Danh mục mẫu website chuẩn SEO, source code Laravel/Python và phần mềm tiện ích do Independent Developer tự phát triển. Xem demo và liên hệ tư vấn trực tiếp.')
-@section('meta_keywords', 'mua bán website, thiết kế website chuẩn seo, source code laravel, tool desktop python, phần mềm marketing affiliate, phần mềm ai vietsub video, techhub')
+@section('meta_title', $isEn ? 'Website Templates, Source Code & Utility Software | TechHub' : 'Showcase Website, Source Code & Phần Mềm Tiện Ích | TechHub')
+@section('meta_description', $isEn ? 'Catalog of SEO-ready website templates, Laravel/Python source code, and utility software built by an Independent Developer. Preview live demos and request direct consultation.' : 'Danh mục mẫu website chuẩn SEO, source code Laravel/Python và phần mềm tiện ích do Independent Developer tự phát triển. Xem demo và liên hệ tư vấn trực tiếp.')
+@section('meta_keywords', $isEn ? 'website templates, laravel source code, python desktop tools, affiliate marketing software, ai subtitle tool, techhub' : 'mua bán website, thiết kế website chuẩn seo, source code laravel, tool desktop python, phần mềm marketing affiliate, phần mềm ai vietsub video, techhub')
 @section('og_type', 'website')
 @section('canonical_url', route('products.index'))
-@section('disable_en_hreflang', '1')
 
 @push('schemas')
 @php
     $productsCollectionSchema = [
         '@context' => 'https://schema.org',
         '@type' => 'CollectionPage',
-        'name' => 'Website Mẫu, Source Code & Phần Mềm Tiện Ích | TechHub',
+        'name' => $isEn ? 'Website Templates, Source Code & Utility Software | TechHub' : 'Website Mẫu, Source Code & Phần Mềm Tiện Ích | TechHub',
         'url' => route('products.index'),
-        'description' => 'Danh mục website chuẩn SEO, source code và phần mềm tiện ích do Independent Developer phát triển.',
+        'inLanguage' => $isEn ? 'en' : 'vi',
+        'description' => $isEn ? 'Catalog of SEO-ready website templates, source code, and utility software built by an Independent Developer.' : 'Danh mục website chuẩn SEO, source code và phần mềm tiện ích do Independent Developer phát triển.',
     ];
     $productsBreadcrumbSchema = [
         '@context' => 'https://schema.org',
         '@type' => 'BreadcrumbList',
         'itemListElement' => [
-            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Trang Chủ', 'item' => url('/')],
-            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Website & Tool', 'item' => route('products.index')],
+            ['@type' => 'ListItem', 'position' => 1, 'name' => $isEn ? 'Home' : 'Trang Chủ', 'item' => url('/')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => $isEn ? 'Websites & Tools' : 'Website & Tool', 'item' => route('products.index')],
         ],
     ];
 @endphp
@@ -37,33 +41,35 @@
         <div class="breadcrumb" style="margin-bottom: 1.5rem;">
             <a href="{{ url('/') }}">{{ __('home') }}</a>
             <span>/</span>
-            <span style="color: var(--text-main); font-weight: 600;">💼 Website, Source Code &amp; Tool</span>
+            <span style="color: var(--text-main); font-weight: 600;">{{ $isEn ? '💼 Websites, Source Code & Tools' : '💼 Website, Source Code & Tool' }}</span>
         </div>
 
         {{-- Hero Banner --}}
         <div class="page-hero-banner" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1d4ed8 100%); border: 1px solid rgba(59,130,246,0.35); border-radius: var(--radius-xl); padding: 2.5rem 2rem; margin-bottom: 2.25rem; position: relative; overflow: hidden; box-shadow: 0 20px 45px rgba(15,23,42,0.25);">
             <div style="position: relative; z-index: 2; max-width: 820px;">
                 <div style="display: inline-flex; align-items: center; gap: 0.45rem; background: rgba(59,130,246,0.2); border: 1px solid rgba(147,197,253,0.4); padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; color: #bfdbfe; margin-bottom: 1rem;">
-                    <span>👨‍💻</span> <span>INDEPENDENT DEVELOPER SHOWCASE — XEM DEMO &amp; TƯ VẤN TRỰC TIẾP</span>
+                    <span>👨‍💻</span> <span>{{ $isEn ? 'INDEPENDENT DEVELOPER SHOWCASE — LIVE DEMO & DIRECT CONSULTATION' : 'INDEPENDENT DEVELOPER SHOWCASE — XEM DEMO & TƯ VẤN TRỰC TIẾP' }}</span>
                 </div>
                 <h1 style="font-size: 2.15rem; font-weight: 900; color: #ffffff; line-height: 1.25; margin-bottom: 0.85rem;">
-                    Website Mẫu, Source Code &amp; Phần Mềm Tiện Ích
+                    {{ $isEn ? 'Website Templates, Source Code & Utility Software' : 'Website Mẫu, Source Code & Phần Mềm Tiện Ích' }}
                 </h1>
                 <p style="color: #cbd5e1; font-size: 1rem; line-height: 1.7; margin-bottom: 1.5rem;">
-                    Tổng hợp các sản phẩm website, mã nguồn và công cụ phần mềm tự phát triển cho cá nhân và doanh nghiệp nhỏ. Tham khảo demo, mức giá dự kiến và gửi yêu cầu tư vấn trực tiếp trước khi triển khai.
+                    {{ $isEn
+                        ? 'Curated websites, full-stack source code, and desktop utilities built for individuals and small businesses. Preview live demos, check reference pricing, and request direct consultation before deployment.'
+                        : 'Tổng hợp các sản phẩm website, mã nguồn và công cụ phần mềm tự phát triển cho cá nhân và doanh nghiệp nhỏ. Tham khảo demo, mức giá dự kiến và gửi yêu cầu tư vấn trực tiếp trước khi triển khai.' }}
                 </p>
 
                 <div style="display: flex; gap: 0.85rem; flex-wrap: wrap; align-items: center;">
                     <a href="https://zalo.me/0866655803" target="_blank" rel="noopener"
                        style="display: inline-flex; align-items: center; gap: 0.45rem; background: #0068ff; color: #ffffff; text-decoration: none; padding: 0.55rem 1.15rem; border-radius: 999px; font-size: 0.88rem; font-weight: 700;">
-                        <span>💬</span> <span>Zalo Tư Vấn: 0866655803</span>
+                        <span>💬</span> <span>{{ $isEn ? 'Zalo Consultation: 0866655803' : 'Zalo Tư Vấn: 0866655803' }}</span>
                     </a>
                     <a href="https://t.me/hoannm" target="_blank" rel="noopener"
                        style="display: inline-flex; align-items: center; gap: 0.45rem; background: #229ed9; color: #ffffff; text-decoration: none; padding: 0.55rem 1.15rem; border-radius: 999px; font-size: 0.88rem; font-weight: 700;">
                         <span>🚀</span> <span>Telegram: @hoannm</span>
                     </a>
                     <a href="{{ route('legal.warranty') }}" style="color: #e2e8f0; font-size: 0.84rem; font-weight: 600; text-decoration: underline;">
-                        Xem quy trình bàn giao &amp; hỗ trợ →
+                        {{ $isEn ? 'View delivery & support process →' : 'Xem quy trình bàn giao & hỗ trợ →' }}
                     </a>
                 </div>
             </div>
@@ -74,9 +80,9 @@
             <div class="game-quick-chips" style="margin: 0;">
                 <a href="{{ route('products.index', array_filter(['q' => $search])) }}"
                    class="chip-pill {{ !$activeType ? 'active' : '' }}">
-                    <span class="chip-icon">⚡</span> <span class="chip-text">Tất Cả</span>
+                    <span class="chip-icon">⚡</span> <span class="chip-text">{{ $isEn ? 'All' : 'Tất Cả' }}</span>
                 </a>
-                @foreach($types as $typeKey => $typeLabel)
+                @foreach($typeLabels as $typeKey => $typeLabel)
                     <a href="{{ route('products.index', array_filter(['type' => $typeKey, 'q' => $search])) }}"
                        class="chip-pill {{ $activeType === $typeKey ? 'active' : '' }}">
                         <span class="chip-icon">
@@ -95,9 +101,9 @@
                 @if($activeType)
                     <input type="hidden" name="type" value="{{ $activeType }}">
                 @endif
-                <input type="text" name="q" value="{{ $search }}" placeholder="Tìm website, tool, công nghệ..."
+                <input type="text" name="q" value="{{ $search }}" placeholder="{{ $isEn ? 'Search websites, tools, tech stack...' : 'Tìm website, tool, công nghệ...' }}"
                        style="flex: 1; min-width: 0; padding: 0.5rem 0.9rem; border: 1px solid var(--border-subtle); border-radius: 999px; background: var(--bg-card); color: var(--text-main); font-size: 0.86rem;">
-                <button type="submit" class="btn btn-primary btn-sm" style="border-radius: 999px; flex-shrink: 0;">Tìm</button>
+                <button type="submit" class="btn btn-primary btn-sm" style="border-radius: 999px; flex-shrink: 0;">{{ $isEn ? 'Search' : 'Tìm' }}</button>
             </form>
         </div>
 
@@ -111,7 +117,7 @@
                     {{-- Cover --}}
                     <div style="position: relative; aspect-ratio: 16 / 10; background: linear-gradient(135deg, #0f172a, #1e293b); overflow: hidden;">
                         @if($product->thumbnail_url)
-                            <img src="{{ $product->thumbnail_url }}" alt="{{ $product->name }}" loading="lazy"
+                            <img src="{{ $product->thumbnail_url }}" alt="{{ $product->localizedName() }}" loading="lazy"
                                  style="width: 100%; height: 100%; object-fit: cover;">
                         @else
                             <div style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #e2e8f0; gap: 0.5rem; padding: 1.25rem; text-align: center;">
@@ -123,14 +129,14 @@
                                     @endif
                                 </span>
                                 <span style="font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; color: #93c5fd; text-transform: uppercase;">
-                                    {{ $product->type_label }}
+                                    {{ $product->localizedTypeLabel() }}
                                 </span>
                             </div>
                         @endif
 
                         <div style="position: absolute; top: 12px; left: 12px; display: flex; gap: 0.35rem;">
                             <span style="background: rgba(15,23,42,0.88); color: #ffffff; font-size: 0.7rem; font-weight: 700; padding: 0.22rem 0.6rem; border-radius: 6px;">
-                                {{ $product->type_label }}
+                                {{ $product->localizedTypeLabel() }}
                             </span>
                         </div>
 
@@ -157,23 +163,23 @@
 
                         <h2 style="font-size: 1.1rem; font-weight: 800; color: var(--text-main); line-height: 1.4; margin-bottom: 0.6rem;">
                             <a href="{{ route('products.show', $product->slug) }}" style="color: inherit; text-decoration: none;">
-                                {{ $product->name }}
+                                {{ $product->localizedName() }}
                             </a>
                         </h2>
 
-                        @if($product->summary)
+                        @if($product->localizedSummary())
                             <p style="font-size: 0.86rem; color: var(--text-sub); line-height: 1.6; margin-bottom: 1rem;">
-                                {{ \Illuminate\Support\Str::limit($product->summary, 130) }}
+                                {{ \Illuminate\Support\Str::limit($product->localizedSummary(), 130) }}
                             </p>
                         @endif
 
                         <div style="margin-top: auto; padding-top: 0.9rem; border-top: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
                             <div>
                                 <span style="font-size: 0.72rem; color: var(--text-muted); display: block;">
-                                    {{ $product->price_from > 0 ? 'Tham khảo từ' : 'Chi phí' }}
+                                    {{ $product->price_from > 0 ? ($isEn ? 'From' : 'Tham khảo từ') : ($isEn ? 'Pricing' : 'Chi phí') }}
                                 </span>
                                 <span style="font-size: 1.15rem; font-weight: 900; color: #10b981;">
-                                    {{ $product->formatted_price_from }}
+                                    {{ $product->price_from > 0 ? $product->formatted_price_from : ($isEn ? 'Contact for Quote' : $product->formatted_price_from) }}
                                 </span>
                             </div>
 
@@ -184,7 +190,7 @@
                                     </a>
                                 @endif
                                 <a href="{{ route('products.show', $product->slug) }}" class="btn btn-primary btn-sm" style="font-size: 0.8rem; font-weight: 700;">
-                                    Xem Chi Tiết →
+                                    {{ $isEn ? 'View Details →' : 'Xem Chi Tiết →' }}
                                 </a>
                             </div>
                         </div>
@@ -193,9 +199,9 @@
             @empty
                 <div style="grid-column: 1 / -1; padding: 3rem; text-align: center; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);">
                     <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">💼</div>
-                    <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">Chưa tìm thấy sản phẩm phù hợp</h3>
-                    <p style="color: var(--text-sub); font-size: 0.9rem; margin-bottom: 1.25rem;">Hãy thử chọn phân loại khác hoặc nhắn trực tiếp nhu cầu của bạn qua Zalo.</p>
-                    <a href="{{ route('products.index') }}" class="btn btn-secondary btn-sm">Xem Tất Cả</a>
+                    <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">{{ $isEn ? 'No matching products found' : 'Chưa tìm thấy sản phẩm phù hợp' }}</h3>
+                    <p style="color: var(--text-sub); font-size: 0.9rem; margin-bottom: 1.25rem;">{{ $isEn ? 'Try another category or message your requirements directly via Zalo.' : 'Hãy thử chọn phân loại khác hoặc nhắn trực tiếp nhu cầu của bạn qua Zalo.' }}</p>
+                    <a href="{{ route('products.index') }}" class="btn btn-secondary btn-sm">{{ $isEn ? 'View All' : 'Xem Tất Cả' }}</a>
                 </div>
             @endforelse
         </div>

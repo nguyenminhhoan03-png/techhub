@@ -1,23 +1,34 @@
 @extends('layouts.app')
+@php
+    $isEn = app()->getLocale() === 'en';
+    $localizedName = $product->localizedName();
+    $localizedSummary = $product->localizedSummary();
+    $localizedTypeLabel = $product->localizedTypeLabel();
+    $localizedPricingNote = $product->localizedPricingNote();
+    $localizedPackages = $product->localizedPackages();
+    $localizedFeatures = $product->localizedFeatures();
+    $localizedDescription = $product->localizedDescription();
+    $contactQuoteLabel = $isEn ? 'Contact for Quote' : 'Liên hệ báo giá';
+@endphp
 
-@section('meta_title', ($product->meta_title ?? $product->name) . ' | TechHub Showcase')
-@section('meta_description', $product->meta_description ?? ($product->summary ?? $product->name))
-@section('meta_keywords', $product->name . ', ' . $product->type_label . ', ' . (is_array($product->tech_stack) ? implode(', ', $product->tech_stack) : '') . ', techhub')
+@section('meta_title', $product->localizedMetaTitle() . ' | TechHub Showcase')
+@section('meta_description', $product->localizedMetaDescription())
+@section('meta_keywords', $localizedName . ', ' . $localizedTypeLabel . ', ' . (is_array($product->tech_stack) ? implode(', ', $product->tech_stack) : '') . ', techhub')
 @section('og_type', 'product')
 @section('og_image', $product->thumbnail_url ? asset($product->thumbnail_url) : asset('images/techhub-og.png'))
 @section('canonical_url', route('products.show', $product->slug))
-@section('disable_en_hreflang', '1')
 
 @push('schemas')
 @php
     $productSchema = [
         '@context' => 'https://schema.org',
         '@type' => 'Product',
-        'name' => $product->name,
+        'name' => $localizedName,
+        'inLanguage' => $isEn ? 'en' : 'vi',
         'image' => [$product->thumbnail_url ? asset($product->thumbnail_url) : asset('images/techhub-og.png')],
-        'description' => $product->summary ?: $product->name,
+        'description' => $localizedSummary ?: $localizedName,
         'sku' => 'PROD-' . $product->id,
-        'category' => $product->type_label,
+        'category' => $localizedTypeLabel,
         'brand' => [
             '@type' => 'Brand',
             'name' => 'TechHub Studio',
@@ -40,9 +51,9 @@
         '@context' => 'https://schema.org',
         '@type' => 'BreadcrumbList',
         'itemListElement' => [
-            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Trang Chủ', 'item' => url('/')],
-            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Website & Tool', 'item' => route('products.index')],
-            ['@type' => 'ListItem', 'position' => 3, 'name' => $product->name, 'item' => route('products.show', $product->slug)],
+            ['@type' => 'ListItem', 'position' => 1, 'name' => $isEn ? 'Home' : 'Trang Chủ', 'item' => url('/')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => $isEn ? 'Websites & Tools' : 'Website & Tool', 'item' => route('products.index')],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => $localizedName, 'item' => route('products.show', $product->slug)],
         ],
     ];
 @endphp
@@ -58,9 +69,9 @@
         <div class="breadcrumb" style="margin-bottom: 1.5rem;">
             <a href="{{ url('/') }}">{{ __('home') }}</a>
             <span>/</span>
-            <a href="{{ route('products.index') }}">Website &amp; Tool</a>
+            <a href="{{ route('products.index') }}">{{ $isEn ? 'Websites & Tools' : 'Website & Tool' }}</a>
             <span>/</span>
-            <span style="color: var(--text-main); font-weight: 600;">{{ $product->name }}</span>
+            <span style="color: var(--text-main); font-weight: 600;">{{ $localizedName }}</span>
         </div>
 
         @if(session('inquiry_success'))
@@ -87,7 +98,7 @@
             <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-card);">
                 <div style="aspect-ratio: 16 / 11; background: linear-gradient(135deg, #0f172a, #1e293b); position: relative;">
                     @if($product->thumbnail_url)
-                        <img src="{{ $product->thumbnail_url }}" alt="{{ $product->name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        <img src="{{ $product->thumbnail_url }}" alt="{{ $localizedName }}" style="width: 100%; height: 100%; object-fit: cover;">
                     @else
                         <div style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #e2e8f0; gap: 0.6rem; padding: 1.5rem; text-align: center;">
                             <span style="font-size: 3.5rem;">
@@ -97,7 +108,7 @@
                                 @else 🌐
                                 @endif
                             </span>
-                            <span style="font-size: 0.85rem; font-weight: 700; color: #93c5fd;">{{ $product->type_label }}</span>
+                            <span style="font-size: 0.85rem; font-weight: 700; color: #93c5fd;">{{ $localizedTypeLabel }}</span>
                         </div>
                     @endif
 
@@ -112,12 +123,12 @@
                     <div style="padding: 1rem 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap; border-top: 1px solid var(--border-subtle);">
                         @if($product->demo_url)
                             <a href="{{ $product->demo_url }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="flex: 1; text-align: center;">
-                                🌐 Xem Live Demo ↗
+                                {{ $isEn ? '🌐 View Live Demo ↗' : '🌐 Xem Live Demo ↗' }}
                             </a>
                         @endif
                         @if($product->video_url)
                             <a href="{{ $product->video_url }}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="flex: 1; text-align: center;">
-                                ▶️ Video Giới Thiệu ↗
+                                {{ $isEn ? '▶️ Walkthrough Video ↗' : '▶️ Video Giới Thiệu ↗' }}
                             </a>
                         @endif
                     </div>
@@ -128,7 +139,7 @@
             <div>
                 <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
                     <span style="font-size: 0.78rem; font-weight: 700; color: #4338ca; background: rgba(99,102,241,0.1); padding: 0.2rem 0.6rem; border-radius: 6px;">
-                        {{ $product->type_label }}
+                        {{ $localizedTypeLabel }}
                     </span>
                     @if(!empty($product->tech_stack))
                         @foreach($product->tech_stack as $tech)
@@ -140,40 +151,40 @@
                 </div>
 
                 <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-main); line-height: 1.35; margin-bottom: 0.75rem;">
-                    {{ $product->name }}
+                    {{ $localizedName }}
                 </h1>
 
-                @if($product->summary)
+                @if($localizedSummary)
                     <p style="font-size: 0.96rem; color: var(--text-sub); line-height: 1.7; margin-bottom: 1.25rem;">
-                        {{ $product->summary }}
+                        {{ $localizedSummary }}
                     </p>
                 @endif
 
                 {{-- Reference Price --}}
                 <div style="margin-bottom: 1.5rem; padding: 1.15rem 1.35rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.07) 0%, rgba(255, 255, 255, 0.96) 100%); border: 1px solid rgba(16, 185, 129, 0.28); border-radius: 14px;">
                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.35rem; flex-wrap: wrap;">
-                        <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em;">Chi phí tham khảo</span>
-                        <span style="font-size: 0.74rem; font-weight: 700; color: #059669; background: rgba(16, 185, 129, 0.14); padding: 0.2rem 0.65rem; border-radius: 999px;">✓ Sẵn sàng bàn giao</span>
+                        <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em;">{{ $isEn ? 'Reference Price' : 'Chi phí tham khảo' }}</span>
+                        <span style="font-size: 0.74rem; font-weight: 700; color: #059669; background: rgba(16, 185, 129, 0.14); padding: 0.2rem 0.65rem; border-radius: 999px;">{{ $isEn ? '✓ Ready to Deliver' : '✓ Sẵn sàng bàn giao' }}</span>
                     </div>
                     <div id="product-current-price" style="font-size: 2.1rem; font-weight: 900; color: #059669; line-height: 1.15; letter-spacing: -0.02em;">
-                        {{ $product->formatted_price_from }}
+                        {{ $product->price_from > 0 ? $product->formatted_price_from : $contactQuoteLabel }}
                     </div>
-                    @if($product->pricing_note)
+                    @if($localizedPricingNote)
                         <div style="margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px dashed rgba(16, 185, 129, 0.24); font-size: 0.85rem; color: var(--text-sub); font-weight: 600; display: flex; align-items: center; gap: 0.45rem;">
                             <span style="color: #059669;">✓</span>
-                            <span>{{ $product->pricing_note }}</span>
+                            <span>{{ $localizedPricingNote }}</span>
                         </div>
                     @endif
                 </div>
 
                 {{-- Packages Selector --}}
-                @if(!empty($product->packages) && is_array($product->packages))
+                @if(!empty($localizedPackages))
                     <div style="margin-bottom: 1.5rem;">
                         <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.65rem;">
-                            Chọn gói tham khảo:
+                            {{ $isEn ? 'Select Reference Package:' : 'Chọn gói tham khảo:' }}
                         </div>
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 0.75rem;">
-                            @foreach($product->packages as $idx => $pkg)
+                            @foreach($localizedPackages as $idx => $pkg)
                                 @php $pkgPrice = (int) ($pkg['price'] ?? 0); @endphp
                                 <div class="product-package-card {{ $idx === 0 ? 'active' : '' }}"
                                      onclick="selectShowcasePackage(this, {{ $pkgPrice }}, '{{ addslashes((string) ($pkg['name'] ?? '')) }}')"
@@ -182,7 +193,7 @@
                                         {{ $pkg['name'] ?? '' }}
                                     </div>
                                     <div style="font-size: 1rem; font-weight: 800; color: #10b981; margin-bottom: 0.25rem;">
-                                        {{ $pkgPrice > 0 ? number_format($pkgPrice, 0, ',', '.') . '₫' : 'Liên hệ báo giá' }}
+                                        {{ $pkgPrice > 0 ? number_format($pkgPrice, 0, ',', '.') . '₫' : $contactQuoteLabel }}
                                     </div>
                                     @if(!empty($pkg['description']))
                                         <div style="font-size: 0.78rem; color: var(--text-sub); line-height: 1.45;">
@@ -199,18 +210,20 @@
                 <div style="display: flex; gap: 0.85rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
                     <a href="{{ $product->zalo_url }}" target="_blank" rel="noopener"
                        style="flex: 1; min-width: min(100%, 190px); display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; background: #0068ff; color: #ffffff; text-decoration: none; padding: 0.85rem 1.25rem; border-radius: var(--radius-md); font-size: 0.95rem; font-weight: 800;">
-                        <span>💬</span> <span>Tư Vấn Qua Zalo ({{ $product->zalo_contact ?: '0866655803' }})</span>
+                        <span>💬</span> <span>{{ $isEn ? 'Consult via Zalo' : 'Tư Vấn Qua Zalo' }} ({{ $product->zalo_contact ?: '0866655803' }})</span>
                     </a>
                     <a href="{{ $product->telegram_url }}" target="_blank" rel="noopener"
                        style="flex: 1; min-width: min(100%, 170px); display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; background: #229ed9; color: #ffffff; text-decoration: none; padding: 0.85rem 1.25rem; border-radius: var(--radius-md); font-size: 0.95rem; font-weight: 800;">
-                        <span>🚀</span> <span>Chat Telegram</span>
+                        <span>🚀</span> <span>{{ $isEn ? 'Chat on Telegram' : 'Chat Telegram' }}</span>
                     </a>
                     <a href="#inquiry-form" class="btn btn-secondary" style="display: inline-flex; align-items: center; justify-content: center; padding: 0.85rem 1.15rem; font-weight: 700;">
-                        📝 Gửi Yêu Cầu Trên Web
+                        {{ $isEn ? '📝 Send Web Inquiry' : '📝 Gửi Yêu Cầu Trên Web' }}
                     </a>
                 </div>
                 <div style="font-size: 0.78rem; color: var(--text-muted);">
-                    💡 Website không thu tiền tự động. Hai bên trao đổi chi tiết, xem demo và thống nhất trước khi triển khai.
+                    {{ $isEn
+                        ? '💡 No automated checkout on this website. Both parties review the demo and align on requirements before deployment.'
+                        : '💡 Website không thu tiền tự động. Hai bên trao đổi chi tiết, xem demo và thống nhất trước khi triển khai.' }}
                 </div>
             </div>
         </div>
@@ -229,13 +242,13 @@
 
         {{-- Features + Details Grid --}}
         <div style="display: grid; grid-template-columns: 1fr; gap: 2rem; margin-bottom: 2.75rem;">
-            @if(!empty($product->features) && is_array($product->features))
+            @if(!empty($localizedFeatures))
                 <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.75rem;">
                     <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 1rem;">
-                        ✅ Tính Năng &amp; Điểm Nổi Bật
+                        {{ $isEn ? '✅ Key Features & Highlights' : '✅ Tính Năng & Điểm Nổi Bật' }}
                     </h2>
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0.75rem;">
-                        @foreach($product->features as $feat)
+                        @foreach($localizedFeatures as $feat)
                             <div style="display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.9rem; color: var(--text-sub); line-height: 1.5;">
                                 <span style="color: #10b981; font-weight: 800;">✓</span>
                                 <span>{{ $feat }}</span>
@@ -245,19 +258,19 @@
                 </div>
             @endif
 
-            @if($product->description_markdown || $product->license_terms)
+            @if($localizedDescription || $product->license_terms)
                 <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 2rem;">
                     <h2 style="font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle);">
-                        📖 Thông Tin Chi Tiết &amp; Quy Cách Bàn Giao
+                        {{ $isEn ? '📖 Overview & Delivery Specifications' : '📖 Thông Tin Chi Tiết & Quy Cách Bàn Giao' }}
                     </h2>
-                    @if($product->description_markdown)
+                    @if($localizedDescription)
                         <div class="game-guide-body" style="font-size: 0.95rem; line-height: 1.8; color: var(--text-sub);">
-                            {!! \Illuminate\Support\Str::markdown($product->description_markdown) !!}
+                            {!! \Illuminate\Support\Str::markdown($localizedDescription) !!}
                         </div>
                     @endif
                     @if($product->license_terms)
                         <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed var(--border-subtle); font-size: 0.88rem; color: var(--text-sub);">
-                            <strong style="color: var(--text-main);">Điều khoản cấp quyền sử dụng:</strong> {{ $product->license_terms }}
+                            <strong style="color: var(--text-main);">{{ $isEn ? 'License Terms:' : 'Điều khoản cấp quyền sử dụng:' }}</strong> {{ $product->license_terms }}
                         </div>
                     @endif
                 </div>
@@ -267,17 +280,19 @@
         {{-- Consultation / Quote Request Form --}}
         <div id="inquiry-form" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 2rem; margin-bottom: 3rem; box-shadow: var(--shadow-card);">
             <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.4rem;">
-                📝 Gửi Yêu Cầu Tư Vấn &amp; Báo Giá
+                {{ $isEn ? '📝 Request Consultation & Quote' : '📝 Gửi Yêu Cầu Tư Vấn & Báo Giá' }}
             </h2>
             <p style="font-size: 0.88rem; color: var(--text-sub); margin-bottom: 1.5rem;">
-                Để lại thông tin liên hệ và nhu cầu cụ thể, mình sẽ phản hồi trực tiếp để trao đổi giải pháp phù hợp nhất.
+                {{ $isEn
+                    ? 'Leave your contact details and project requirements—we will reply directly with the most suitable deployment plan.'
+                    : 'Để lại thông tin liên hệ và nhu cầu cụ thể, mình sẽ phản hồi trực tiếp để trao đổi giải pháp phù hợp nhất.' }}
             </p>
 
             <form action="{{ route('products.inquiries.store') }}" method="POST">
                 @csrf
                 <input type="hidden" name="showcase_product_id" value="{{ $product->id }}">
-                <input type="hidden" name="product_name" value="{{ $product->name }}">
-                <input type="hidden" id="input-selected-package" name="selected_package" value="{{ $product->packages[0]['name'] ?? '' }}">
+                <input type="hidden" name="product_name" value="{{ $localizedName }}">
+                <input type="hidden" id="input-selected-package" name="selected_package" value="{{ $localizedPackages[0]['name'] ?? '' }}">
 
                 {{-- Honeypot --}}
                 <div style="position: absolute; left: -9999px; opacity: 0; pointer-events: none;" aria-hidden="true">
@@ -345,14 +360,14 @@
         @if(isset($relatedProducts) && $relatedProducts->isNotEmpty())
             <div>
                 <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin-bottom: 1.25rem;">
-                    💼 Sản Phẩm &amp; Giải Pháp Khác
+                    {{ $isEn ? '💼 Other Products & Solutions' : '💼 Sản Phẩm & Giải Pháp Khác' }}
                 </h2>
                 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 1.25rem;">
                     @foreach($relatedProducts as $rel)
                         <a href="{{ route('products.show', $rel->slug) }}" style="text-decoration: none; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; display: block;">
-                            <div style="font-size: 0.75rem; font-weight: 700; color: #2563eb; margin-bottom: 0.35rem;">{{ $rel->type_label }}</div>
-                            <div style="font-size: 0.95rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.4rem;">{{ $rel->name }}</div>
-                            <div style="font-size: 0.9rem; font-weight: 800; color: #10b981;">{{ $rel->formatted_price_from }}</div>
+                            <div style="font-size: 0.75rem; font-weight: 700; color: #2563eb; margin-bottom: 0.35rem;">{{ $rel->localizedTypeLabel() }}</div>
+                            <div style="font-size: 0.95rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.4rem;">{{ $rel->localizedName() }}</div>
+                            <div style="font-size: 0.9rem; font-weight: 800; color: #10b981;">{{ $rel->price_from > 0 ? $rel->formatted_price_from : $contactQuoteLabel }}</div>
                         </a>
                     @endforeach
                 </div>
@@ -375,7 +390,7 @@ function selectShowcasePackage(element, price, name) {
 
     const priceEl = document.getElementById('product-current-price');
     if (priceEl) {
-        priceEl.textContent = price > 0 ? new Intl.NumberFormat('vi-VN').format(price) + '₫' : 'Liên hệ báo giá';
+        priceEl.textContent = price > 0 ? new Intl.NumberFormat('vi-VN').format(price) + '₫' : @json($contactQuoteLabel);
     }
 
     const pkgInput = document.getElementById('input-selected-package');

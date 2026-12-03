@@ -59,39 +59,57 @@ class ShowcaseProduct extends Model
         'custom_service'   => 'Thiết Kế & Code Theo Yêu Cầu',
     ];
 
+    /** @var array<string, string> */
+    public const TYPES_EN = [
+        'website_template' => 'Website Templates & Source Code',
+        'desktop_tool'     => 'Desktop Apps & Tools',
+        'source_code'      => 'Source Code / Scripts',
+        'custom_service'   => 'Custom Web & App Development',
+    ];
+
     protected $table = 'showcase_products';
 
     protected $fillable = [
         'slug',
         'name',
+        'name_en',
         'product_type',
         'category',
         'badge_text',
         'tech_stack',
         'price_from',
         'pricing_note',
+        'pricing_note_en',
         'demo_url',
         'video_url',
         'thumbnail_url',
         'packages',
+        'packages_en',
         'features',
+        'features_en',
         'license_terms',
         'compliance_notice',
         'summary',
+        'summary_en',
         'description_markdown',
+        'description_markdown_en',
         'zalo_contact',
         'telegram_contact',
         'is_featured',
         'is_active',
         'sort_order',
         'meta_title',
+        'meta_title_en',
         'meta_description',
+        'meta_description_en',
     ];
 
     protected $casts = [
         'tech_stack'  => 'array',
         'packages'    => 'array',
+        'packages_en' => 'array',
         'features'    => 'array',
+        'features_en' => 'array',
         'price_from'  => 'integer',
         'is_featured' => 'boolean',
         'is_active'   => 'boolean',
@@ -152,6 +170,94 @@ class ShowcaseProduct extends Model
         $slug = $matches[1];
 
         return is_file(public_path("demos/{$slug}/index.html")) ? $slug : null;
+    }
+
+    public function isEnglishLocale(): bool
+    {
+        return app()->getLocale() === 'en';
+    }
+
+    public function localizedName(): string
+    {
+        if ($this->isEnglishLocale() && filled($this->name_en)) {
+            return (string) $this->name_en;
+        }
+
+        return (string) $this->name;
+    }
+
+    public function localizedSummary(): ?string
+    {
+        if ($this->isEnglishLocale() && filled($this->summary_en)) {
+            return (string) $this->summary_en;
+        }
+
+        return $this->summary;
+    }
+
+    public function localizedPricingNote(): ?string
+    {
+        if ($this->isEnglishLocale() && filled($this->pricing_note_en)) {
+            return (string) $this->pricing_note_en;
+        }
+
+        return $this->pricing_note;
+    }
+
+    public function localizedDescription(): ?string
+    {
+        if ($this->isEnglishLocale() && filled($this->description_markdown_en)) {
+            return (string) $this->description_markdown_en;
+        }
+
+        return $this->description_markdown;
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    public function localizedPackages(): array
+    {
+        if ($this->isEnglishLocale() && is_array($this->packages_en) && count($this->packages_en) > 0) {
+            return $this->packages_en;
+        }
+
+        return is_array($this->packages) ? $this->packages : [];
+    }
+
+    /** @return array<int, string> */
+    public function localizedFeatures(): array
+    {
+        if ($this->isEnglishLocale() && is_array($this->features_en) && count($this->features_en) > 0) {
+            return $this->features_en;
+        }
+
+        return is_array($this->features) ? $this->features : [];
+    }
+
+    public function localizedMetaTitle(): string
+    {
+        if ($this->isEnglishLocale() && filled($this->meta_title_en)) {
+            return (string) $this->meta_title_en;
+        }
+
+        return (string) ($this->meta_title ?: $this->localizedName());
+    }
+
+    public function localizedMetaDescription(): string
+    {
+        if ($this->isEnglishLocale() && filled($this->meta_description_en)) {
+            return (string) $this->meta_description_en;
+        }
+
+        return (string) ($this->meta_description ?: ($this->localizedSummary() ?: $this->localizedName()));
+    }
+
+    public function localizedTypeLabel(): string
+    {
+        if ($this->isEnglishLocale()) {
+            return self::TYPES_EN[$this->product_type] ?? $this->type_label;
+        }
+
+        return $this->type_label;
     }
 
     public static function booted(): void

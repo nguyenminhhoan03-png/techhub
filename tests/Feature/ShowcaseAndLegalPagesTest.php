@@ -303,3 +303,22 @@ it('allows admin to export demo zip when a showcase product links to a local dem
         @rmdir($demoDir);
     }
 });
+
+it('renders bilingual EN content and hreflang="en" SEO tags on /products and product detail pages', function (): void {
+    $this->withSession(['locale' => 'en'])
+        ->get('/products')
+        ->assertStatus(200)
+        ->assertSee('Website Templates, Source Code &amp; Utility Software', false)
+        ->assertSee('VALENZO Menswear — Full-Stack Luxury Fashion E-Commerce &amp; Admin CMS', false)
+        ->assertSee('hreflang="en"', false)
+        ->assertSee('og:locale:alternate', false);
+
+    $this->withSession(['locale' => 'en'])
+        ->get('/products/valenzo-menswear-thoi-trang-nam-cao-cap')
+        ->assertStatus(200)
+        ->assertSee('VALENZO Menswear — Full-Stack Luxury Fashion E-Commerce &amp; Admin CMS', false)
+        ->assertSee('Reference Price')
+        ->assertSee('Ready to Deliver')
+        ->assertSee('Select Reference Package:')
+        ->assertSee('hreflang="en"', false);
+});
