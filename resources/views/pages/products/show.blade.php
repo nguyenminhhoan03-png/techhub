@@ -150,17 +150,19 @@
                 @endif
 
                 {{-- Reference Price --}}
-                <div style="margin-bottom: 1.5rem; padding: 1rem 1.25rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
-                    <div>
-                        <span style="font-size: 0.78rem; color: var(--text-muted); display: block;">Chi phí tham khảo</span>
-                        <span id="product-current-price" style="font-size: 2rem; font-weight: 900; color: #10b981;">
-                            {{ $product->formatted_price_from }}
-                        </span>
+                <div style="margin-bottom: 1.5rem; padding: 1.15rem 1.35rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.07) 0%, rgba(255, 255, 255, 0.96) 100%); border: 1px solid rgba(16, 185, 129, 0.28); border-radius: 14px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.35rem; flex-wrap: wrap;">
+                        <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em;">Chi phí tham khảo</span>
+                        <span style="font-size: 0.74rem; font-weight: 700; color: #059669; background: rgba(16, 185, 129, 0.14); padding: 0.2rem 0.65rem; border-radius: 999px;">✓ Sẵn sàng bàn giao</span>
+                    </div>
+                    <div id="product-current-price" style="font-size: 2.1rem; font-weight: 900; color: #059669; line-height: 1.15; letter-spacing: -0.02em;">
+                        {{ $product->formatted_price_from }}
                     </div>
                     @if($product->pricing_note)
-                        <span style="font-size: 0.82rem; color: var(--text-sub); font-weight: 600;">
-                            {{ $product->pricing_note }}
-                        </span>
+                        <div style="margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px dashed rgba(16, 185, 129, 0.24); font-size: 0.85rem; color: var(--text-sub); font-weight: 600; display: flex; align-items: center; gap: 0.45rem;">
+                            <span style="color: #059669;">✓</span>
+                            <span>{{ $product->pricing_note }}</span>
+                        </div>
                     @endif
                 </div>
 
