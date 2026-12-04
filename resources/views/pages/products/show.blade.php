@@ -94,45 +94,86 @@
         {{-- Main 2-Column Showcase Header --}}
         <div class="deal-showcase-grid" style="display: grid; grid-template-columns: 440px 1fr; gap: 2.25rem; align-items: start; margin-bottom: 2.75rem;">
 
-            {{-- Left: Preview Card --}}
-            <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-card);">
-                <div style="aspect-ratio: 16 / 11; background: linear-gradient(135deg, #0f172a, #1e293b); position: relative;">
-                    @if($product->thumbnail_url)
-                        <img src="{{ $product->thumbnail_url }}" alt="{{ $localizedName }}" style="width: 100%; height: 100%; object-fit: cover;">
-                    @else
-                        <div style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #e2e8f0; gap: 0.6rem; padding: 1.5rem; text-align: center;">
-                            <span style="font-size: 3.5rem;">
-                                @if($product->product_type === 'desktop_tool') 🖥️
-                                @elseif($product->product_type === 'source_code') 🧩
-                                @elseif($product->product_type === 'custom_service') 🛠️
-                                @else 🌐
-                                @endif
-                            </span>
-                            <span style="font-size: 0.85rem; font-weight: 700; color: #93c5fd;">{{ $localizedTypeLabel }}</span>
-                        </div>
-                    @endif
+            {{-- Left: Preview Card + Delivery & Technical Specs --}}
+            <div style="display: flex; flex-direction: column; gap: 1.25rem; position: sticky; top: 96px;">
+                <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-card);">
+                    <div style="aspect-ratio: 16 / 11; background: linear-gradient(135deg, #0f172a, #1e293b); position: relative;">
+                        @if($product->thumbnail_url)
+                            <img src="{{ $product->thumbnail_url }}" alt="{{ $localizedName }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        @else
+                            <div style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #e2e8f0; gap: 0.6rem; padding: 1.5rem; text-align: center;">
+                                <span style="font-size: 3.5rem;">
+                                    @if($product->product_type === 'desktop_tool') 🖥️
+                                    @elseif($product->product_type === 'source_code') 🧩
+                                    @elseif($product->product_type === 'custom_service') 🛠️
+                                    @else 🌐
+                                    @endif
+                                </span>
+                                <span style="font-size: 0.85rem; font-weight: 700; color: #93c5fd;">{{ $localizedTypeLabel }}</span>
+                            </div>
+                        @endif
 
-                    @if($product->badge_text)
-                        <span style="position: absolute; top: 14px; left: 14px; background: #2563eb; color: #fff; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.65rem; border-radius: 6px;">
-                            {{ $product->badge_text }}
-                        </span>
+                        @if($product->badge_text)
+                            <span style="position: absolute; top: 14px; left: 14px; background: #2563eb; color: #fff; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.65rem; border-radius: 6px;">
+                                {{ $product->badge_text }}
+                            </span>
+                        @endif
+                    </div>
+
+                    @if($product->demo_url || $product->video_url)
+                        <div style="padding: 1rem 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap; border-top: 1px solid var(--border-subtle);">
+                            @if($product->demo_url)
+                                <a href="{{ $product->demo_url }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="flex: 1; text-align: center;">
+                                    {{ $isEn ? '🌐 View Live Demo ↗' : '🌐 Xem Live Demo ↗' }}
+                                </a>
+                            @endif
+                            @if($product->video_url)
+                                <a href="{{ $product->video_url }}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="flex: 1; text-align: center;">
+                                    {{ $isEn ? '▶️ Walkthrough Video ↗' : '▶️ Video Giới Thiệu ↗' }}
+                                </a>
+                            @endif
+                        </div>
                     @endif
                 </div>
 
-                @if($product->demo_url || $product->video_url)
-                    <div style="padding: 1rem 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap; border-top: 1px solid var(--border-subtle);">
-                        @if($product->demo_url)
-                            <a href="{{ $product->demo_url }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="flex: 1; text-align: center;">
-                                {{ $isEn ? '🌐 View Live Demo ↗' : '🌐 Xem Live Demo ↗' }}
-                            </a>
-                        @endif
-                        @if($product->video_url)
-                            <a href="{{ $product->video_url }}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="flex: 1; text-align: center;">
-                                {{ $isEn ? '▶️ Walkthrough Video ↗' : '▶️ Video Giới Thiệu ↗' }}
-                            </a>
-                        @endif
+                {{-- Delivery & Technical Guarantees Card --}}
+                <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 1.25rem 1.35rem; box-shadow: var(--shadow-card);">
+                    <div style="font-size: 0.78rem; font-weight: 800; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.9rem; display: flex; align-items: center; gap: 0.45rem;">
+                        <span>📦</span>
+                        <span>{{ $isEn ? 'Delivery & Technical Specs' : 'Quy Cách Bàn Giao & Cam Kết' }}</span>
                     </div>
-                @endif
+
+                    <div style="display: flex; flex-direction: column; gap: 0.72rem; font-size: 0.84rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding-bottom: 0.6rem; border-bottom: 1px dashed var(--border-subtle);">
+                            <span style="color: var(--text-muted); font-weight: 600;">{{ $isEn ? 'Source Code' : 'Mã nguồn' }}</span>
+                            <span style="color: var(--text-main); font-weight: 700; text-align: right;">{{ $isEn ? '100% Full Unencrypted' : '100% Full Source (Không mã hóa)' }}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding-bottom: 0.6rem; border-bottom: 1px dashed var(--border-subtle);">
+                            <span style="color: var(--text-muted); font-weight: 600;">{{ $isEn ? 'Documentation' : 'Tài liệu' }}</span>
+                            <span style="color: var(--text-main); font-weight: 700; text-align: right;">{{ $isEn ? 'Docker / VPS Setup Guide' : 'Hướng dẫn cài đặt Docker / VPS' }}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding-bottom: 0.6rem; border-bottom: 1px dashed var(--border-subtle);">
+                            <span style="color: var(--text-muted); font-weight: 600;">{{ $isEn ? 'Tech Support' : 'Hỗ trợ kỹ thuật' }}</span>
+                            <span style="color: #059669; font-weight: 700; text-align: right;">{{ $isEn ? '1-on-1 Setup & Bugfix' : 'Hỗ trợ cài đặt & fix bug 1-1' }}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;">
+                            <span style="color: var(--text-muted); font-weight: 600;">{{ $isEn ? 'Handover Time' : 'Bàn giao' }}</span>
+                            <span style="color: var(--text-main); font-weight: 700; text-align: right;">{{ $isEn ? 'Instant Upon Confirmation' : 'Bàn giao ngay sau khi chốt' }}</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; gap: 0.45rem;">
+                        <span style="font-size: 0.72rem; font-weight: 700; color: #059669; background: rgba(16,185,129,0.1); padding: 0.25rem 0.6rem; border-radius: 999px;">
+                            {{ $isEn ? '⚡ SEO-Ready' : '⚡ Chuẩn SEO' }}
+                        </span>
+                        <span style="font-size: 0.72rem; font-weight: 700; color: #2563eb; background: rgba(37,99,235,0.1); padding: 0.25rem 0.6rem; border-radius: 999px;">
+                            {{ $isEn ? '📱 100% Responsive' : '📱 Responsive 100%' }}
+                        </span>
+                        <span style="font-size: 0.72rem; font-weight: 700; color: #4338ca; background: rgba(99,102,241,0.1); padding: 0.25rem 0.6rem; border-radius: 999px;">
+                            {{ $isEn ? '🔒 Transparent Deal' : '🔒 Minh bạch 100%' }}
+                        </span>
+                    </div>
+                </div>
             </div>
 
             {{-- Right: Info, Reference Packages & Direct CTA --}}
