@@ -260,6 +260,32 @@ class ShowcaseProduct extends Model
         return $this->type_label;
     }
 
+    /** @return array<int, string> */
+    public function galleryImages(): array
+    {
+        $thumb = trim((string) $this->thumbnail_url);
+        if ('' === $thumb) {
+            return [];
+        }
+
+        $images = [$thumb];
+        $pathInfo = pathinfo($thumb);
+        $dir = $pathInfo['dirname'] ?? '';
+        $filename = $pathInfo['filename'] ?? '';
+        $ext = $pathInfo['extension'] ?? 'png';
+
+        if ('' !== $filename && str_starts_with($dir, '/')) {
+            for ($i = 2; $i <= 5; $i++) {
+                $candidate = "{$dir}/{$filename}-{$i}.{$ext}";
+                if (is_file(public_path(ltrim($candidate, '/')))) {
+                    $images[] = $candidate;
+                }
+            }
+        }
+
+        return $images;
+    }
+
     public static function booted(): void
     {
         static::saved(function (self $product): void {

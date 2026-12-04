@@ -94,12 +94,20 @@
         {{-- Main 2-Column Showcase Header --}}
         <div class="deal-showcase-grid" style="display: grid; grid-template-columns: 440px 1fr; gap: 2.25rem; align-items: start; margin-bottom: 2.75rem;">
 
-            {{-- Left: Preview Card + Delivery & Technical Specs --}}
-            <div style="display: flex; flex-direction: column; gap: 1.25rem; position: sticky; top: 96px;">
+            {{-- Left: Preview Card + Demo Screenshots Gallery --}}
+            @php
+                $galleryImages = $product->galleryImages();
+                $mainThumb = $galleryImages[0] ?? $product->thumbnail_url;
+            @endphp
+            <div style="display: flex; flex-direction: column; gap: 1.15rem; position: sticky; top: 96px;">
                 <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-card);">
-                    <div style="aspect-ratio: 16 / 11; background: linear-gradient(135deg, #0f172a, #1e293b); position: relative;">
-                        @if($product->thumbnail_url)
-                            <img src="{{ $product->thumbnail_url }}" alt="{{ $localizedName }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    <div style="aspect-ratio: 16 / 10; background: linear-gradient(135deg, #0f172a, #1e293b); position: relative; cursor: {{ $mainThumb ? 'zoom-in' : 'default' }};"
+                         @if($mainThumb) onclick="openShowcaseLightbox(document.getElementById('showcase-main-image').src)" @endif>
+                        @if($mainThumb)
+                            <img id="showcase-main-image" src="{{ $mainThumb }}" alt="{{ $localizedName }}" style="width: 100%; height: 100%; object-fit: cover; transition: opacity 0.2s ease;">
+                            <span style="position: absolute; bottom: 12px; right: 12px; background: rgba(15,23,42,0.75); backdrop-filter: blur(6px); color: #fff; font-size: 0.72rem; font-weight: 700; padding: 0.25rem 0.65rem; border-radius: 999px;">
+                                {{ $isEn ? '🔍 Click to Zoom' : '🔍 Bấm phóng to' }}
+                            </span>
                         @else
                             <div style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #e2e8f0; gap: 0.6rem; padding: 1.5rem; text-align: center;">
                                 <span style="font-size: 3.5rem;">
@@ -136,44 +144,30 @@
                     @endif
                 </div>
 
-                {{-- Delivery & Technical Guarantees Card --}}
-                <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 1.25rem 1.35rem; box-shadow: var(--shadow-card);">
-                    <div style="font-size: 0.78rem; font-weight: 800; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.9rem; display: flex; align-items: center; gap: 0.45rem;">
-                        <span>📦</span>
-                        <span>{{ $isEn ? 'Delivery & Technical Specs' : 'Quy Cách Bàn Giao & Cam Kết' }}</span>
-                    </div>
-
-                    <div style="display: flex; flex-direction: column; gap: 0.72rem; font-size: 0.84rem;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding-bottom: 0.6rem; border-bottom: 1px dashed var(--border-subtle);">
-                            <span style="color: var(--text-muted); font-weight: 600;">{{ $isEn ? 'Source Code' : 'Mã nguồn' }}</span>
-                            <span style="color: var(--text-main); font-weight: 700; text-align: right;">{{ $isEn ? '100% Full Unencrypted' : '100% Full Source (Không mã hóa)' }}</span>
+                {{-- Multi-Screen Demo Gallery Thumbnails --}}
+                @if(count($galleryImages) > 1)
+                    <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 1rem; box-shadow: var(--shadow-card);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem;">
+                            <span style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">
+                                {{ $isEn ? '🖼️ Demo Screenshots' : '🖼️ Ảnh Giao Diện Demo' }} ({{ count($galleryImages) }})
+                            </span>
+                            <span style="font-size: 0.72rem; color: var(--text-muted);">
+                                {{ $isEn ? 'Click to preview' : 'Bấm để xem' }}
+                            </span>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding-bottom: 0.6rem; border-bottom: 1px dashed var(--border-subtle);">
-                            <span style="color: var(--text-muted); font-weight: 600;">{{ $isEn ? 'Documentation' : 'Tài liệu' }}</span>
-                            <span style="color: var(--text-main); font-weight: 700; text-align: right;">{{ $isEn ? 'Docker / VPS Setup Guide' : 'Hướng dẫn cài đặt Docker / VPS' }}</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding-bottom: 0.6rem; border-bottom: 1px dashed var(--border-subtle);">
-                            <span style="color: var(--text-muted); font-weight: 600;">{{ $isEn ? 'Tech Support' : 'Hỗ trợ kỹ thuật' }}</span>
-                            <span style="color: #059669; font-weight: 700; text-align: right;">{{ $isEn ? '1-on-1 Setup & Bugfix' : 'Hỗ trợ cài đặt & fix bug 1-1' }}</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;">
-                            <span style="color: var(--text-muted); font-weight: 600;">{{ $isEn ? 'Handover Time' : 'Bàn giao' }}</span>
-                            <span style="color: var(--text-main); font-weight: 700; text-align: right;">{{ $isEn ? 'Instant Upon Confirmation' : 'Bàn giao ngay sau khi chốt' }}</span>
+                        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem;">
+                            @foreach($galleryImages as $imgIdx => $imgUrl)
+                                <button type="button"
+                                        class="showcase-thumb-btn {{ $imgIdx === 0 ? 'active' : '' }}"
+                                        onclick="selectShowcaseImage(this, '{{ $imgUrl }}')"
+                                        style="padding: 0; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 10; border: 2px solid {{ $imgIdx === 0 ? '#2563eb' : 'var(--border-subtle)' }}; background: #0f172a; cursor: pointer; position: relative; transition: all 0.2s ease;">
+                                    <img src="{{ $imgUrl }}" alt="{{ $localizedName }} — {{ $imgIdx + 1 }}" loading="lazy"
+                                         style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                </button>
+                            @endforeach
                         </div>
                     </div>
-
-                    <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; gap: 0.45rem;">
-                        <span style="font-size: 0.72rem; font-weight: 700; color: #059669; background: rgba(16,185,129,0.1); padding: 0.25rem 0.6rem; border-radius: 999px;">
-                            {{ $isEn ? '⚡ SEO-Ready' : '⚡ Chuẩn SEO' }}
-                        </span>
-                        <span style="font-size: 0.72rem; font-weight: 700; color: #2563eb; background: rgba(37,99,235,0.1); padding: 0.25rem 0.6rem; border-radius: 999px;">
-                            {{ $isEn ? '📱 100% Responsive' : '📱 Responsive 100%' }}
-                        </span>
-                        <span style="font-size: 0.72rem; font-weight: 700; color: #4338ca; background: rgba(99,102,241,0.1); padding: 0.25rem 0.6rem; border-radius: 999px;">
-                            {{ $isEn ? '🔒 Transparent Deal' : '🔒 Minh bạch 100%' }}
-                        </span>
-                    </div>
-                </div>
+                @endif
             </div>
 
             {{-- Right: Info, Reference Packages & Direct CTA --}}
@@ -418,7 +412,45 @@
     </div>
 </section>
 
+{{-- Lightbox Modal --}}
+<div id="showcase-lightbox" onclick="closeShowcaseLightbox()" style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(15,23,42,0.88); backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 2rem; cursor: zoom-out;">
+    <img id="showcase-lightbox-img" src="" alt="Preview" style="max-width: 92vw; max-height: 88vh; border-radius: 14px; box-shadow: 0 25px 60px rgba(0,0,0,0.5);">
+</div>
+
 <script>
+function selectShowcaseImage(btn, url) {
+    const mainImg = document.getElementById('showcase-main-image');
+    if (mainImg) {
+        mainImg.style.opacity = '0.4';
+        setTimeout(() => {
+            mainImg.src = url;
+            mainImg.style.opacity = '1';
+        }, 120);
+    }
+    document.querySelectorAll('.showcase-thumb-btn').forEach(el => {
+        el.style.borderColor = 'var(--border-subtle)';
+        el.classList.remove('active');
+    });
+    btn.style.borderColor = '#2563eb';
+    btn.classList.add('active');
+}
+
+function openShowcaseLightbox(url) {
+    const modal = document.getElementById('showcase-lightbox');
+    const img = document.getElementById('showcase-lightbox-img');
+    if (modal && img) {
+        img.src = url;
+        modal.style.display = 'flex';
+    }
+}
+
+function closeShowcaseLightbox() {
+    const modal = document.getElementById('showcase-lightbox');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+
 function selectShowcasePackage(element, price, name) {
     document.querySelectorAll('.product-package-card').forEach(card => {
         card.style.background = 'var(--bg-card)';
