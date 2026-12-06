@@ -6,7 +6,10 @@ namespace Domain\Telemetry\Http\Controllers;
 
 use Domain\Telemetry\Services\HashShardRouter;
 use Domain\Telemetry\Services\ScatterGatherQueryService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\View\View;
 
 final class AdminTelemetryController
@@ -38,5 +41,44 @@ final class AdminTelemetryController
             'filterIp'      => $ip,
             'filterStatus'  => $status,
         ]);
+    }
+
+    public function geoLookup(string $ip): JsonResponse
+    {
+        if (! filter_var($ip, FILTER_VALIDATE_IP)) {
+            return response()->json(['ok' => false, 'message' => 'IP không hợp lệ'], 422);
+        }
+
+        $data = Cache::remember("telemetry:geo:{$ip}", 86400, function () use ($ip): array {
+            try {
+                $resp = Http::timeout(4)->get("http://ip-api.com/json/{$ip}", [
+                    'fields' => 'status,message,country,countryCode,regionName,city,isp,lat,lon',
+                ]);
+
+                if ($resp->ok() && ($resp->json('status') === 'success')) {
+                    return [
+                        'ok'          => true,
+                        'ip'          => $ip,
+                        'country'     => $resp->json('country'),
+                        'countryCode' => $resp->json('countryCode'),
+                        'region'      => $resp->json('regionName'),
+                        'city'        => $resp->json('city'),
+                        'isp'         => $resp->json('isp'),
+                        'lat'         => $resp->json('lat'),
+                        'lon'         => $resp->json('lon'),
+                    ];
+                }
+            } catch (\Throwable) {
+                // Fallback below
+            }
+
+            return [
+                'ok'      => false,
+                'ip'      => $ip,
+                'message' => 'Không tra cứu được vị trí (có thể là IP nội bộ/private).',
+            ];
+        });
+
+        return response()->json($data);
     }
 }

@@ -89,7 +89,13 @@
                     @forelse($logs as $log)
                         <tr style="border-bottom: 1px solid var(--border-subtle);">
                             <td style="padding: 0.65rem 0.75rem; white-space: nowrap;">{{ $log->created_at }}</td>
-                            <td style="padding: 0.65rem 0.75rem;"><code>{{ $log->ip_address }}</code></td>
+                            <td style="padding: 0.65rem 0.75rem;">
+                                <button type="button" onclick="inspectIpLocation('{{ $log->ip_address }}')"
+                                        title="Bấm để xem vị trí IP trên bản đồ"
+                                        style="background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.22); color: #2563eb; border-radius: 6px; padding: 0.2rem 0.5rem; font-family: monospace; font-size: 0.82rem; font-weight: 700; cursor: pointer;">
+                                    📍 {{ $log->ip_address }}
+                                </button>
+                            </td>
                             <td style="padding: 0.65rem 0.75rem;">
                                 <strong>{{ $log->method }}</strong> {{ $log->path }}
                                 @if($log->query_string)
@@ -112,4 +118,57 @@
         </div>
     </div>
 </section>
+
+{{-- IP Geolocation Map Modal --}}
+<div id="geo-modal" onclick="if(event.target===this) closeGeoModal()" style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(15,23,42,0.75); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 1.5rem;">
+    <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; width: 100%; max-width: 560px; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.35);">
+        <div style="padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+            <strong id="geo-modal-title" style="font-size: 1rem; color: var(--text-main);">📍 Định vị IP</strong>
+            <button type="button" onclick="closeGeoModal()" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);">✕</button>
+        </div>
+        <div id="geo-modal-body" style="padding: 1.25rem; font-size: 0.88rem; color: var(--text-sub);">
+            Đang tra cứu vị trí...
+        </div>
+    </div>
+</div>
+
+<script>
+async function inspectIpLocation(ip) {
+    const modal = document.getElementById('geo-modal');
+    const title = document.getElementById('geo-modal-title');
+    const body = document.getElementById('geo-modal-body');
+    title.textContent = '📍 Định vị IP: ' + ip;
+    body.innerHTML = '<div style="padding: 1rem 0; text-align: center;">⏳ Đang tra cứu vị trí &amp; nhà mạng...</div>';
+    modal.style.display = 'flex';
+
+    try {
+        const res = await fetch('/admin/telemetry/geo/' + encodeURIComponent(ip));
+        const d = await res.json();
+        if (!d.ok) {
+            body.innerHTML = '<div style="color: #d97706; font-weight: 600;">⚠️ ' + (d.message || 'Không tra cứu được IP này.') + '</div>';
+            return;
+        }
+        const mapsUrl = `https://www.google.com/maps?q=${d.lat},${d.lon}`;
+        const osmEmbed = `https://www.openstreetmap.org/export/embed.html?bbox=${d.lon - 0.08},${d.lat - 0.05},${d.lon + 0.08},${d.lat + 0.05}&layer=mapnik&marker=${d.lat},${d.lon}`;
+        body.innerHTML = `
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 1rem;">
+                <div><span style="color: var(--text-muted); font-size: 0.76rem; display: block;">Quốc gia</span><strong>${d.country} (${d.countryCode})</strong></div>
+                <div><span style="color: var(--text-muted); font-size: 0.76rem; display: block;">Tỉnh / Thành phố</span><strong>${d.city || d.region || 'N/A'}</strong></div>
+                <div style="grid-column: 1 / -1;"><span style="color: var(--text-muted); font-size: 0.76rem; display: block;">Nhà mạng (ISP)</span><strong>${d.isp || 'N/A'}</strong></div>
+            </div>
+            <iframe src="${osmEmbed}" style="width: 100%; height: 240px; border: 1px solid var(--border-subtle); border-radius: 10px; margin-bottom: 0.9rem;"></iframe>
+            <div style="display: flex; justify-content: flex-end; gap: 0.6rem;">
+                <a href="${mapsUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">🗺️ Mở trên Google Maps ↗</a>
+                <button type="button" onclick="closeGeoModal()" class="btn btn-secondary btn-sm">Đóng</button>
+            </div>
+        `;
+    } catch (e) {
+        body.innerHTML = '<div style="color: #dc2626;">❌ Lỗi kết nối khi tra cứu vị trí IP.</div>';
+    }
+}
+
+function closeGeoModal() {
+    document.getElementById('geo-modal').style.display = 'none';
+}
+</script>
 @endsection

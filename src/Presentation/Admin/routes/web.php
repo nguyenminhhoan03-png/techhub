@@ -117,5 +117,6 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
         // Telemetry, API Access Logs & Shard Monitor
         Route::get('/telemetry', [\Domain\Telemetry\Http\Controllers\AdminTelemetryController::class, 'index'])->name('telemetry.index');
+        Route::get('/telemetry/geo/{ip}', [\Domain\Telemetry\Http\Controllers\AdminTelemetryController::class, 'geoLookup'])->name('telemetry.geo');
     });
 });
