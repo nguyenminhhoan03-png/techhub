@@ -121,7 +121,7 @@
 
 {{-- IP Geolocation Map Modal --}}
 <div id="geo-modal" onclick="if(event.target===this) closeGeoModal()" style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(15,23,42,0.75); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 1.5rem;">
-    <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; width: 100%; max-width: 560px; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.35);">
+    <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; width: 100%; max-width: 920px; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.35);">
         <div style="padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
             <strong id="geo-modal-title" style="font-size: 1rem; color: var(--text-main);">📍 Định vị IP</strong>
             <button type="button" onclick="closeGeoModal()" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);">✕</button>
@@ -156,7 +156,7 @@ async function inspectIpLocation(ip) {
                 <div><span style="color: var(--text-muted); font-size: 0.76rem; display: block;">Tỉnh / Thành phố</span><strong>${d.city || d.region || 'N/A'}</strong></div>
                 <div style="grid-column: 1 / -1;"><span style="color: var(--text-muted); font-size: 0.76rem; display: block;">Nhà mạng (ISP)</span><strong>${d.isp || 'N/A'}</strong></div>
             </div>
-            <iframe src="${mapEmbed}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width: 100%; height: 260px; border: 1px solid var(--border-subtle); border-radius: 10px; margin-bottom: 0.9rem;"></iframe>
+            <iframe src="${mapEmbed}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width: 100%; height: 460px; border: 1px solid var(--border-subtle); border-radius: 10px; margin-bottom: 0.9rem;"></iframe>
             <div style="display: flex; justify-content: flex-end; gap: 0.6rem;">
                 <a href="${mapsUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">🗺️ Mở trên Google Maps ↗</a>
                 <button type="button" onclick="closeGeoModal()" class="btn btn-secondary btn-sm">Đóng</button>
