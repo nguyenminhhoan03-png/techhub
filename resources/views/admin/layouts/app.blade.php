@@ -82,7 +82,7 @@
                     <span style="display: flex; align-items: center;"><x-heroicon-o-cog-6-tooth style="width: 1.2em; height: 1.2em;" /></span> <span>Cấu Hình &amp; Text Động</span>
                 </a>
                 <a href="{{ route('admin.telemetry.index') }}" class="admin-nav-item {{ request()->routeIs('admin.telemetry.*') ? 'active' : '' }}" style="display: flex; align-items: center; gap: 0.5rem;">
-                    <span style="display: flex; align-items: center;"><x-heroicon-o-signal style="width: 1.2em; height: 1.2em; color: #059669;" /></span> <span style="font-weight: 700; color: #059669;">Telemetry &amp; Logs</span>
+                    <span style="display: flex; align-items: center;"><x-heroicon-o-signal style="width: 1.2em; height: 1.2em;" /></span> <span>Telemetry &amp; Logs</span>
                 </a>
             </nav>
 

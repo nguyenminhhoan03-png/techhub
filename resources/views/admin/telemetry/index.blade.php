@@ -3,8 +3,8 @@
 @section('title', 'Telemetry & Shard Monitor')
 
 @section('content')
-<section style="padding: 0.5rem 0 2.5rem;">
-    <div class="container">
+<section style="padding: 0.25rem 0 2.5rem; width: 100%;">
+    <div style="width: 100%;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem;">
             <div>
                 <h1 style="font-size: 1.7rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.25rem;">
