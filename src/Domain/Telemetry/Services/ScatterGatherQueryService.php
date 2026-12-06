@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Telemetry\Services;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -13,16 +14,26 @@ final class ScatterGatherQueryService
         private readonly HashShardRouter $router,
     ) {}
 
-    public function latestAccessLogs(?string $ip = null, ?int $statusCode = null, int $limit = 50): Collection
+    /**
+     * @param array{
+     *   ip?: string|null,
+     *   path?: string|null,
+     *   method?: string|null,
+     *   status?: string|null,
+     *   date_from?: string|null,
+     *   date_to?: string|null,
+     * } $filters
+     */
+    public function latestAccessLogs(array $filters = [], int $limit = 60): Collection
     {
-        if ($ip !== null && trim($ip) !== '') {
+        $ip = trim((string) ($filters['ip'] ?? ''));
+
+        if ($ip !== '') {
             $shardId = $this->router->resolveShardId($ip);
             $conn = $this->router->connectionName($shardId);
 
-            return DB::connection($conn)
-                ->table('access_logs')
-                ->where('ip_address', trim($ip))
-                ->when($statusCode, fn ($q) => $q->where('status_code', $statusCode))
+            return $this->applyFilters(DB::connection($conn)->table('access_logs'), $filters)
+                ->where('ip_address', $ip)
                 ->orderByDesc('created_at')
                 ->orderByDesc('id')
                 ->limit($limit)
@@ -31,9 +42,7 @@ final class ScatterGatherQueryService
 
         $merged = collect();
         foreach ($this->router->allConnections() as $conn) {
-            $rows = DB::connection($conn)
-                ->table('access_logs')
-                ->when($statusCode, fn ($q) => $q->where('status_code', $statusCode))
+            $rows = $this->applyFilters(DB::connection($conn)->table('access_logs'), $filters)
                 ->orderByDesc('created_at')
                 ->orderByDesc('id')
                 ->limit($limit)
@@ -45,7 +54,33 @@ final class ScatterGatherQueryService
         return $merged->sortByDesc('created_at')->take($limit)->values();
     }
 
-    public function topSearchKeywords(int $limit = 10): Collection
+    public function topIps(int $limit = 8): Collection
+    {
+        $counts = [];
+        foreach ($this->router->allConnections() as $conn) {
+            $rows = DB::connection($conn)
+                ->table('access_logs')
+                ->selectRaw('ip_address, COUNT(*) as total')
+                ->groupBy('ip_address')
+                ->orderByDesc('total')
+                ->limit($limit)
+                ->get();
+
+            foreach ($rows as $row) {
+                $ip = (string) $row->ip_address;
+                $counts[$ip] = ($counts[$ip] ?? 0) + (int) $row->total;
+            }
+        }
+
+        arsort($counts);
+
+        return collect($counts)
+            ->take($limit)
+            ->map(fn (int $total, string $ip) => (object) ['ip_address' => $ip, 'total' => $total])
+            ->values();
+    }
+
+    public function topSearchKeywords(int $limit = 8): Collection
     {
         $counts = [];
         foreach ($this->router->allConnections() as $conn) {
@@ -90,5 +125,46 @@ final class ScatterGatherQueryService
         }
 
         return $stats;
+    }
+
+    /** @param array<string, mixed> $filters */
+    private function applyFilters(Builder $query, array $filters): Builder
+    {
+        $path = trim((string) ($filters['path'] ?? ''));
+        if ($path !== '') {
+            $query->where('path', 'like', '%' . $path . '%');
+        }
+
+        $method = strtoupper(trim((string) ($filters['method'] ?? '')));
+        if (in_array($method, ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+            $query->where('method', $method);
+        }
+
+        $status = trim((string) ($filters['status'] ?? ''));
+        if ($status === '2xx') {
+            $query->whereBetween('status_code', [200, 299]);
+        } elseif ($status === '3xx') {
+            $query->whereBetween('status_code', [300, 399]);
+        } elseif ($status === '4xx') {
+            $query->whereBetween('status_code', [400, 499]);
+        } elseif ($status === '5xx') {
+            $query->where('status_code', '>=', 500);
+        } elseif ($status === 'errors') {
+            $query->where('status_code', '>=', 400);
+        } elseif (ctype_digit($status)) {
+            $query->where('status_code', (int) $status);
+        }
+
+        $dateFrom = trim((string) ($filters['date_from'] ?? ''));
+        if ($dateFrom !== '') {
+            $query->where('created_at', '>=', $dateFrom . ' 00:00:00');
+        }
+
+        $dateTo = trim((string) ($filters['date_to'] ?? ''));
+        if ($dateTo !== '') {
+            $query->where('created_at', '<=', $dateTo . ' 23:59:59');
+        }
+
+        return $query;
     }
 }

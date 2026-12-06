@@ -37,12 +37,12 @@
             </div>
         </div>
 
-        {{-- Shard Distribution & Top Search Keywords --}}
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; margin-bottom: 1.75rem;">
+        {{-- Shard Distribution, Top IPs & Top Search Keywords --}}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
             <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.25rem;">
                 <h2 style="font-size: 1rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.85rem;">🗄️ Phân Bổ Dữ Liệu Theo Shard</h2>
                 @foreach($shardStats as $st)
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0; border-bottom: 1px dashed var(--border-subtle); font-size: 0.86rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.55rem 0; border-bottom: 1px dashed var(--border-subtle); font-size: 0.86rem;">
                         <span><strong>Shard #{{ $st['shard'] }}</strong> <code style="font-size: 0.78rem; color: var(--text-muted);">({{ $st['connection'] }})</code></span>
                         <span style="font-weight: 700; color: #2563eb;">{{ number_format($st['total_logs']) }} logs</span>
                     </div>
@@ -50,9 +50,23 @@
             </div>
 
             <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.25rem;">
+                <h2 style="font-size: 1rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.85rem;">🔥 Top IP Truy Cập Nhiều Nhất</h2>
+                @forelse($topIps as $item)
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.42rem 0; border-bottom: 1px dashed var(--border-subtle); font-size: 0.84rem;">
+                        <a href="{{ route('admin.telemetry.index', ['ip' => $item->ip_address]) }}" style="font-family: monospace; color: #2563eb; font-weight: 700; text-decoration: none;">
+                            {{ $item->ip_address }}
+                        </a>
+                        <span style="font-weight: 700; color: var(--text-main);">{{ number_format($item->total) }} reqs</span>
+                    </div>
+                @empty
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Chưa có dữ liệu IP.</p>
+                @endforelse
+            </div>
+
+            <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.25rem;">
                 <h2 style="font-size: 1rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.85rem;">🔍 Top Từ Khóa Người Dùng Tìm Kiếm</h2>
                 @forelse($topKeywords as $kw)
-                    <div style="display: flex; justify-content: space-between; padding: 0.45rem 0; border-bottom: 1px dashed var(--border-subtle); font-size: 0.86rem;">
+                    <div style="display: flex; justify-content: space-between; padding: 0.42rem 0; border-bottom: 1px dashed var(--border-subtle); font-size: 0.84rem;">
                         <span>{{ $kw->keyword }}</span>
                         <span style="font-weight: 700; color: #059669;">{{ $kw->total }} lượt</span>
                     </div>
@@ -62,15 +76,73 @@
             </div>
         </div>
 
-        {{-- Filter Form --}}
-        <form method="GET" action="{{ route('admin.telemetry.index') }}" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.25rem;">
-            <input type="text" name="ip" value="{{ $filterIp }}" placeholder="Lọc theo IP (Point Lookup)..."
-                   style="padding: 0.5rem 0.85rem; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-card); color: var(--text-main); font-size: 0.86rem;">
-            <input type="number" name="status" value="{{ $filterStatus }}" placeholder="Status (VD: 404, 500)"
-                   style="width: 180px; padding: 0.5rem 0.85rem; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-card); color: var(--text-main); font-size: 0.86rem;">
-            <button type="submit" class="btn btn-primary btn-sm">Lọc Log</button>
-            <a href="{{ route('admin.telemetry.index') }}" class="btn btn-secondary btn-sm">Xóa Lọc</a>
-        </form>
+        {{-- Quick Filter Chips + Advanced Filter Form --}}
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.15rem; margin-bottom: 1.25rem;">
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem;">
+                <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">Lọc nhanh:</span>
+                <a href="{{ route('admin.telemetry.index', ['date_from' => now()->toDateString(), 'date_to' => now()->toDateString()]) }}" class="btn btn-secondary btn-sm" style="font-size: 0.76rem;">📅 Hôm nay</a>
+                <a href="{{ route('admin.telemetry.index', ['date_from' => now()->subDays(6)->toDateString(), 'date_to' => now()->toDateString()]) }}" class="btn btn-secondary btn-sm" style="font-size: 0.76rem;">🗓️ 7 ngày qua</a>
+                <a href="{{ route('admin.telemetry.index', ['status' => 'errors']) }}" class="btn btn-secondary btn-sm" style="font-size: 0.76rem; color: #d97706;">⚠️ Chỉ lỗi 4xx / 5xx</a>
+                <a href="{{ route('admin.telemetry.index', ['status' => '5xx']) }}" class="btn btn-secondary btn-sm" style="font-size: 0.76rem; color: #dc2626;">🚨 Chỉ lỗi 5xx</a>
+                <a href="{{ route('admin.telemetry.index', ['path' => '/products']) }}" class="btn btn-secondary btn-sm" style="font-size: 0.76rem;">🛒 Trang /products</a>
+                <a href="{{ route('admin.telemetry.index', ['path' => '/api']) }}" class="btn btn-secondary btn-sm" style="font-size: 0.76rem;">🔌 API Calls</a>
+            </div>
+
+            <form method="GET" action="{{ route('admin.telemetry.index') }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.65rem; align-items: end;">
+                <div>
+                    <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.25rem;">IP (Point Lookup)</label>
+                    <input type="text" name="ip" value="{{ $filters['ip'] ?? '' }}" placeholder="VD: 1.52.187.157"
+                           style="width: 100%; padding: 0.48rem 0.75rem; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-surface-elevated); color: var(--text-main); font-size: 0.84rem;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.25rem;">Đường dẫn / URL</label>
+                    <input type="text" name="path" value="{{ $filters['path'] ?? '' }}" placeholder="VD: /products, .json"
+                           style="width: 100%; padding: 0.48rem 0.75rem; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-surface-elevated); color: var(--text-main); font-size: 0.84rem;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.25rem;">Method</label>
+                    <select name="method" style="width: 100%; padding: 0.48rem 0.75rem; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-surface-elevated); color: var(--text-main); font-size: 0.84rem;">
+                        <option value="">Tất cả</option>
+                        @foreach(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as $m)
+                            <option value="{{ $m }}" {{ ($filters['method'] ?? '') === $m ? 'selected' : '' }}>{{ $m }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.25rem;">Trạng thái (Status)</label>
+                    <select name="status" style="width: 100%; padding: 0.48rem 0.75rem; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-surface-elevated); color: var(--text-main); font-size: 0.84rem;">
+                        <option value="">Tất cả</option>
+                        <option value="2xx" {{ ($filters['status'] ?? '') === '2xx' ? 'selected' : '' }}>2xx (Thành công)</option>
+                        <option value="3xx" {{ ($filters['status'] ?? '') === '3xx' ? 'selected' : '' }}>3xx (Chuyển hướng)</option>
+                        <option value="4xx" {{ ($filters['status'] ?? '') === '4xx' ? 'selected' : '' }}>4xx (Lỗi Client / 404)</option>
+                        <option value="5xx" {{ ($filters['status'] ?? '') === '5xx' ? 'selected' : '' }}>5xx (Lỗi Server)</option>
+                        <option value="errors" {{ ($filters['status'] ?? '') === 'errors' ? 'selected' : '' }}>Tất cả lỗi (4xx + 5xx)</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.25rem;">Từ ngày</label>
+                    <input type="date" name="date_from" value="{{ $filters['date_from'] ?? '' }}"
+                           style="width: 100%; padding: 0.48rem 0.75rem; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-surface-elevated); color: var(--text-main); font-size: 0.84rem;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.25rem;">Đến ngày</label>
+                    <input type="date" name="date_to" value="{{ $filters['date_to'] ?? '' }}"
+                           style="width: 100%; padding: 0.48rem 0.75rem; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-surface-elevated); color: var(--text-main); font-size: 0.84rem;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.25rem;">Số dòng</label>
+                    <select name="limit" style="width: 100%; padding: 0.48rem 0.75rem; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-surface-elevated); color: var(--text-main); font-size: 0.84rem;">
+                        @foreach([50, 100, 200] as $lim)
+                            <option value="{{ $lim }}" {{ $limit === $lim ? 'selected' : '' }}>{{ $lim }} dòng</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button type="submit" class="btn btn-primary btn-sm" style="flex: 1;">Lọc Log</button>
+                    <a href="{{ route('admin.telemetry.index') }}" class="btn btn-secondary btn-sm">Xóa</a>
+                </div>
+            </form>
+        </div>
 
         {{-- Access Logs Table --}}
         <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow-x: auto;">

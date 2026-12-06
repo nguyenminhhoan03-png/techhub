@@ -19,12 +19,23 @@ final class AdminTelemetryController
         ScatterGatherQueryService $queryService,
         HashShardRouter $router,
     ): View {
-        $ip = trim((string) $request->query('ip', '')) ?: null;
-        $status = $request->filled('status') ? (int) $request->query('status') : null;
+        $filters = [
+            'ip'        => trim((string) $request->query('ip', '')) ?: null,
+            'path'      => trim((string) $request->query('path', '')) ?: null,
+            'method'    => trim((string) $request->query('method', '')) ?: null,
+            'status'    => trim((string) $request->query('status', '')) ?: null,
+            'date_from' => trim((string) $request->query('date_from', '')) ?: null,
+            'date_to'   => trim((string) $request->query('date_to', '')) ?: null,
+        ];
+        $limit = (int) $request->query('limit', 60);
+        if (! in_array($limit, [50, 60, 100, 200], true)) {
+            $limit = 60;
+        }
 
         $shardStats = $queryService->shardStats();
-        $logs = $queryService->latestAccessLogs($ip, $status, 60);
-        $topKeywords = $queryService->topSearchKeywords(10);
+        $logs = $queryService->latestAccessLogs($filters, $limit);
+        $topKeywords = $queryService->topSearchKeywords(8);
+        $topIps = $queryService->topIps(8);
 
         $totalRequests = array_sum(array_column($shardStats, 'total_logs'));
         $total4xx = array_sum(array_column($shardStats, 'errors_4xx'));
@@ -35,11 +46,12 @@ final class AdminTelemetryController
             'shardStats'    => $shardStats,
             'logs'          => $logs,
             'topKeywords'   => $topKeywords,
+            'topIps'        => $topIps,
             'totalRequests' => $totalRequests,
             'total4xx'      => $total4xx,
             'total5xx'      => $total5xx,
-            'filterIp'      => $ip,
-            'filterStatus'  => $status,
+            'filters'       => $filters,
+            'limit'         => $limit,
         ]);
     }
 
