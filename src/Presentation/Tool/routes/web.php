@@ -23,6 +23,13 @@ Route::controller(ToolWebController::class)->group(function (): void {
     Route::get('/tools/{slug}', 'show')->name('tools.show');
 });
 
+// Legacy SEO 301 Redirects (preserve Google index equity & eliminate 405 on GET /play)
+Route::get('/articles/top-7-fullstack-framework-2026-phan-tich-ky-thuat-trien-khai', fn () => redirect()->route('articles.index', [], 301));
+Route::get('/articles/top-7-fullstack-framework-2026-phan-tich-ky-thuat-trien-khai-2', fn () => redirect()->route('articles.index', [], 301));
+Route::get('/deals/gemini-pro-5tb-antigravity-1-nam', fn () => redirect()->route('deals.index', [], 301));
+Route::get('/games/{legacySlug}', fn () => redirect()->route('games.index', [], 301))
+    ->where('legacySlug', 'zombie-killer|street-ball-jam|block-puzzle-jewel|skyblock|master-chess-multiplayer|robo-butcher|funny-hair-salon|crap-attack');
+
 // Articles, Reviews & Hardware Comparisons
 Route::controller(\Presentation\Http\Controllers\Web\ArticleController::class)->group(function (): void {
     Route::get('/articles', 'index')->name('articles.index');
@@ -39,6 +46,7 @@ Route::controller(\Presentation\Http\Controllers\Web\ArticleController::class)->
 Route::controller(\Presentation\Http\Controllers\Web\GameController::class)->group(function (): void {
     Route::get('/games', 'index')->name('games.index');
     Route::get('/games/load-more', 'loadMore')->name('games.load-more');
+    Route::get('/games/{slug}/play', fn (string $slug) => redirect()->route('games.show', ['slug' => $slug], 301));
     Route::get('/games/{slug}', 'show')->name('games.show');
     Route::post('/games/{slug}/play', 'play')->name('games.play');
 });
