@@ -1,9 +1,9 @@
-@extends('layouts.app')
+@extends('admin.layouts.app')
 
-@section('meta_title', 'Telemetry & Shard Monitor | TechHub Admin')
+@section('title', 'Telemetry & Shard Monitor')
 
 @section('content')
-<section style="padding: 2rem 0 4rem;">
+<section style="padding: 0.5rem 0 2.5rem;">
     <div class="container">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem;">
             <div>
