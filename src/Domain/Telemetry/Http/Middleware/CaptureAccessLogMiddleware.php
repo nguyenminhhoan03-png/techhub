@@ -38,11 +38,14 @@ final class CaptureAccessLogMiddleware
             $latencyMs = (int) round((microtime(true) - $start) * 1000);
 
             $realIp = (string) ($request->header('CF-Connecting-IP') ?: $request->ip() ?: '0.0.0.0');
+            $rawCountry = strtoupper(trim((string) $request->header('CF-IPCountry', '')));
+            $countryCode = (strlen($rawCountry) === 2 && ! in_array($rawCountry, ['XX', 'T1'], true)) ? $rawCountry : null;
             $exception = property_exists($response, 'exception') ? $response->exception : null;
 
             $payload = [
                 'request_id'     => (string) Str::ulid(),
                 'ip_address'     => $realIp,
+                'country_code'   => $countryCode,
                 'user_id'        => $request->user()?->getAuthIdentifier(),
                 'method'         => $request->method(),
                 'path'           => '/' . $path,

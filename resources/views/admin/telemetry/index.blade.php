@@ -151,6 +151,7 @@
                     <tr style="border-bottom: 1px solid var(--border-subtle); text-align: left; color: var(--text-muted);">
                         <th style="padding: 0.75rem;">Thời Gian</th>
                         <th style="padding: 0.75rem;">IP</th>
+                        <th style="padding: 0.75rem;">Quốc Gia</th>
                         <th style="padding: 0.75rem;">Method / Path</th>
                         <th style="padding: 0.75rem;">Status</th>
                         <th style="padding: 0.75rem;">Latency</th>
@@ -168,6 +169,22 @@
                                     📍 {{ $log->ip_address }}
                                 </button>
                             </td>
+                            <td style="padding: 0.65rem 0.75rem; white-space: nowrap;">
+                                @php
+                                    $cc = strtoupper((string) ($log->country_code ?? ''));
+                                    $flag = strlen($cc) === 2
+                                        ? mb_chr(ord($cc[0]) + 127397) . mb_chr(ord($cc[1]) + 127397)
+                                        : '';
+                                @endphp
+                                @if($cc !== '')
+                                    <span style="display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 700; font-size: 0.82rem; color: var(--text-main);">
+                                        <span>{{ $flag }}</span>
+                                        <span>{{ $cc }}</span>
+                                    </span>
+                                @else
+                                    <span style="color: var(--text-muted);">—</span>
+                                @endif
+                            </td>
                             <td style="padding: 0.65rem 0.75rem;">
                                 <strong>{{ $log->method }}</strong> {{ $log->path }}
                                 @if($log->query_string)
@@ -182,7 +199,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" style="padding: 1.5rem; text-align: center; color: var(--text-muted);">Chưa có log nào được ghi nhận.</td>
+                            <td colspan="7" style="padding: 1.5rem; text-align: center; color: var(--text-muted);">Chưa có log nào được ghi nhận.</td>
                         </tr>
                     @endforelse
                 </tbody>
