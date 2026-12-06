@@ -36,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \Shared\Infrastructure\Http\Middleware\RemoveIndexPhpMiddleware::class,
             AssignRequestIdMiddleware::class,
             SecurityHeadersMiddleware::class,
+            \Domain\Telemetry\Http\Middleware\CaptureAccessLogMiddleware::class,
         ]);
 
         $middleware->web(append: [

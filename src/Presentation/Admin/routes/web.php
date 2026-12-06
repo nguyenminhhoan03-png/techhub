@@ -114,5 +114,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::get('/jobs/{id}/status', [\Presentation\Http\Controllers\Admin\AdminAiCrawlerController::class, 'checkJobStatus'])->name('job_status');
             Route::post('/save-article', [\Presentation\Http\Controllers\Admin\AdminAiCrawlerController::class, 'saveArticle'])->name('save_article');
         });
+
+        // Telemetry, API Access Logs & Shard Monitor
+        Route::get('/telemetry', [\Domain\Telemetry\Http\Controllers\AdminTelemetryController::class, 'index'])->name('telemetry.index');
     });
 });
