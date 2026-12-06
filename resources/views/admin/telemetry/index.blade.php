@@ -149,14 +149,14 @@ async function inspectIpLocation(ip) {
             return;
         }
         const mapsUrl = `https://www.google.com/maps?q=${d.lat},${d.lon}`;
-        const osmEmbed = `https://www.openstreetmap.org/export/embed.html?bbox=${d.lon - 0.08},${d.lat - 0.05},${d.lon + 0.08},${d.lat + 0.05}&layer=mapnik&marker=${d.lat},${d.lon}`;
+        const mapEmbed = `https://maps.google.com/maps?q=${d.lat},${d.lon}&z=12&output=embed`;
         body.innerHTML = `
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 1rem;">
                 <div><span style="color: var(--text-muted); font-size: 0.76rem; display: block;">Quốc gia</span><strong>${d.country} (${d.countryCode})</strong></div>
                 <div><span style="color: var(--text-muted); font-size: 0.76rem; display: block;">Tỉnh / Thành phố</span><strong>${d.city || d.region || 'N/A'}</strong></div>
                 <div style="grid-column: 1 / -1;"><span style="color: var(--text-muted); font-size: 0.76rem; display: block;">Nhà mạng (ISP)</span><strong>${d.isp || 'N/A'}</strong></div>
             </div>
-            <iframe src="${osmEmbed}" style="width: 100%; height: 240px; border: 1px solid var(--border-subtle); border-radius: 10px; margin-bottom: 0.9rem;"></iframe>
+            <iframe src="${mapEmbed}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width: 100%; height: 260px; border: 1px solid var(--border-subtle); border-radius: 10px; margin-bottom: 0.9rem;"></iframe>
             <div style="display: flex; justify-content: flex-end; gap: 0.6rem;">
                 <a href="${mapsUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">🗺️ Mở trên Google Maps ↗</a>
                 <button type="button" onclick="closeGeoModal()" class="btn btn-secondary btn-sm">Đóng</button>
