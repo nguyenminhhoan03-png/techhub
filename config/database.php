@@ -111,6 +111,46 @@ return [
             // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
         ],
 
+        'telemetry_shard_0' => [
+            'driver' => 'mysql',
+            'read' => [
+                'host' => [env('TELEMETRY_S0_READ_HOST', env('DB_READ_HOST', 'mysql_replica'))],
+            ],
+            'write' => [
+                'host' => [env('TELEMETRY_S0_WRITE_HOST', env('DB_HOST', 'mysql'))],
+            ],
+            'sticky'    => false,
+            'port'      => env('TELEMETRY_S0_PORT', env('DB_PORT', '3306')),
+            'database'  => env('TELEMETRY_S0_DATABASE', env('DB_DATABASE', 'techhub')),
+            'username'  => env('TELEMETRY_S0_USERNAME', env('DB_USERNAME', 'root')),
+            'password'  => env('TELEMETRY_S0_PASSWORD', env('DB_PASSWORD', '')),
+            'charset'   => env('DB_CHARSET', 'utf8mb4'),
+            'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
+            'prefix'    => '',
+            'strict'    => true,
+            'engine'    => null,
+        ],
+
+        'telemetry_shard_1' => [
+            'driver' => 'mysql',
+            'read' => [
+                'host' => [env('TELEMETRY_S1_READ_HOST', env('DB_READ_HOST', 'mysql_replica'))],
+            ],
+            'write' => [
+                'host' => [env('TELEMETRY_S1_WRITE_HOST', env('DB_HOST', 'mysql'))],
+            ],
+            'sticky'    => false,
+            'port'      => env('TELEMETRY_S1_PORT', env('DB_PORT', '3306')),
+            'database'  => env('TELEMETRY_S1_DATABASE', 'techhub_shard_1'),
+            'username'  => env('TELEMETRY_S1_USERNAME', env('DB_USERNAME', 'root')),
+            'password'  => env('TELEMETRY_S1_PASSWORD', env('DB_PASSWORD', '')),
+            'charset'   => env('DB_CHARSET', 'utf8mb4'),
+            'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
+            'prefix'    => '',
+            'strict'    => true,
+            'engine'    => null,
+        ],
+
     ],
 
     /*
@@ -168,5 +208,4 @@ return [
         ],
 
     ],
-
 ];
