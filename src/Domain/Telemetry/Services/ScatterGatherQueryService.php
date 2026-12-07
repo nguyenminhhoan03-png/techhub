@@ -127,9 +127,50 @@ final class ScatterGatherQueryService
         return $stats;
     }
 
+    private const BOT_PATTERNS = [
+        'bot', 'crawl', 'spider', 'slurp', 'semrush', 'ahrefs', 'mj12bot',
+        'dotbot', 'bingpreview', 'facebookexternalhit', 'meta-externalagent',
+        'bytespider', 'gptbot', 'claudebot', 'petalbot', 'yandex', 'baidu',
+        'duckduckbot', 'applebot', 'twitterbot', 'linkedinbot', 'whatsapp',
+        'telegrambot', 'discordbot', 'curl/', 'wget/', 'python-requests',
+        'go-http-client', 'httpclient', 'headlesschrome', 'lighthouse',
+        'uptimerobot', 'pingdom', 'datadog', 'postman', 'insomnia',
+    ];
+
+    public static function isBotUserAgent(?string $userAgent): bool
+    {
+        $ua = strtolower(trim((string) $userAgent));
+        if ($ua === '') {
+            return true;
+        }
+
+        foreach (self::BOT_PATTERNS as $pattern) {
+            if (str_contains($ua, $pattern)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** @param array<string, mixed> $filters */
     private function applyFilters(Builder $query, array $filters): Builder
     {
+        $traffic = trim((string) ($filters['traffic'] ?? ''));
+        if ($traffic === 'human') {
+            $query->whereNotNull('user_agent')->where('user_agent', '!=', '');
+            foreach (self::BOT_PATTERNS as $pattern) {
+                $query->whereRaw('LOWER(user_agent) NOT LIKE ?', ['%' . $pattern . '%']);
+            }
+        } elseif ($traffic === 'bot') {
+            $query->where(function (Builder $q): void {
+                $q->whereNull('user_agent')->orWhere('user_agent', '');
+                foreach (self::BOT_PATTERNS as $pattern) {
+                    $q->orWhereRaw('LOWER(user_agent) LIKE ?', ['%' . $pattern . '%']);
+                }
+            });
+        }
+
         $path = trim((string) ($filters['path'] ?? ''));
         if ($path !== '') {
             $query->where('path', 'like', '%' . $path . '%');

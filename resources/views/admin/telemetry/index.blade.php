@@ -80,6 +80,8 @@
         <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.15rem; margin-bottom: 1.25rem;">
             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem;">
                 <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">Lọc nhanh:</span>
+                <a href="{{ route('admin.telemetry.index', ['traffic' => 'human']) }}" class="btn btn-primary btn-sm" style="font-size: 0.76rem;">👤 Chỉ người thật (Ẩn Bot)</a>
+                <a href="{{ route('admin.telemetry.index', ['traffic' => 'bot']) }}" class="btn btn-secondary btn-sm" style="font-size: 0.76rem;">🤖 Chỉ Bot</a>
                 <a href="{{ route('admin.telemetry.index', ['date_from' => now()->toDateString(), 'date_to' => now()->toDateString()]) }}" class="btn btn-secondary btn-sm" style="font-size: 0.76rem;">📅 Hôm nay</a>
                 <a href="{{ route('admin.telemetry.index', ['date_from' => now()->subDays(6)->toDateString(), 'date_to' => now()->toDateString()]) }}" class="btn btn-secondary btn-sm" style="font-size: 0.76rem;">🗓️ 7 ngày qua</a>
                 <a href="{{ route('admin.telemetry.index', ['status' => 'errors']) }}" class="btn btn-secondary btn-sm" style="font-size: 0.76rem; color: #d97706;">⚠️ Chỉ lỗi 4xx / 5xx</a>
@@ -98,6 +100,14 @@
                     <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.25rem;">Đường dẫn / URL</label>
                     <input type="text" name="path" value="{{ $filters['path'] ?? '' }}" placeholder="VD: /products, .json"
                            style="width: 100%; padding: 0.48rem 0.75rem; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-surface-elevated); color: var(--text-main); font-size: 0.84rem;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.25rem;">Loại truy cập</label>
+                    <select name="traffic" style="width: 100%; padding: 0.48rem 0.75rem; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-surface-elevated); color: var(--text-main); font-size: 0.84rem;">
+                        <option value="">Tất cả (Người + Bot)</option>
+                        <option value="human" {{ ($filters['traffic'] ?? '') === 'human' ? 'selected' : '' }}>👤 Chỉ người thật</option>
+                        <option value="bot" {{ ($filters['traffic'] ?? '') === 'bot' ? 'selected' : '' }}>🤖 Chỉ Bot / Crawler</option>
+                    </select>
                 </div>
                 <div>
                     <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.25rem;">Method</label>
@@ -186,6 +196,10 @@
                                 @endif
                             </td>
                             <td style="padding: 0.65rem 0.75rem;">
+                                @php $isBot = \Domain\Telemetry\Services\ScatterGatherQueryService::isBotUserAgent($log->user_agent ?? null); @endphp
+                                <span style="font-size: 0.7rem; font-weight: 700; padding: 0.12rem 0.4rem; border-radius: 4px; margin-right: 0.35rem; background: {{ $isBot ? 'rgba(100,116,139,0.14)' : 'rgba(16,185,129,0.14)' }}; color: {{ $isBot ? '#64748b' : '#059669' }};">
+                                    {{ $isBot ? '🤖 Bot' : '👤 User' }}
+                                </span>
                                 <strong>{{ $log->method }}</strong> {{ $log->path }}
                                 @if($log->query_string)
                                     <span style="color: var(--text-muted);">?{{ \Illuminate\Support\Str::limit($log->query_string, 45) }}</span>

@@ -24,6 +24,7 @@ final class AdminTelemetryController
             'path'      => trim((string) $request->query('path', '')) ?: null,
             'method'    => trim((string) $request->query('method', '')) ?: null,
             'status'    => trim((string) $request->query('status', '')) ?: null,
+            'traffic'   => trim((string) $request->query('traffic', '')) ?: null,
             'date_from' => trim((string) $request->query('date_from', '')) ?: null,
             'date_to'   => trim((string) $request->query('date_to', '')) ?: null,
         ];
